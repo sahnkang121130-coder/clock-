@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Minimal Ring Clock</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: rgba(23, 25, 33, 0.88);
+      --card-2: #222634;
+      --line: rgba(255, 255, 255, 0.13);
+      --text: #f4f6fb;
+      --sub: #98a0b3;
+      --accent: #fb923c;
+      --ok: #34d399;
+      --warn: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", sans-serif;
+      overflow: hidden;
+    }
+
+    .wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 14px;
+      position: relative;
+    }
+
+    .top {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+      transition: opacity 0.2s ease;
+    }
+
+    .seg {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .tool-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tool-btn.dimmed {
+      opacity: 0.35;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 390px);
+      background: #151720;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 15px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .d-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .d-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill, label.pill, select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    input[type="file"] { display: none; }
+    input[type="color"] { width: 26px; height: 26px; border: none; background: transparent; cursor: pointer; }
+    input[type="range"] { width: 108px; accent-color: var(--accent); }
+
+    .center-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .ring-stage {
+      width: min(90vw, 72vh, 560px);
+      height: min(90vw, 72vh, 560px);
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .readout-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .time-readout {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: "SF Mono", Menlo, monospace;
+    }
+
+    .bottom-card {
+      width: 100%;
+      max-width: 520px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      z-index: 20;
+      transition: opacity 0.2s ease;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .q-chip {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hms-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .hms-box input {
+      width: 42px;
+      background: #0d0f14;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 3px 2px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .ctl-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctl-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 96px;
+    }
+
+    .ctl-btn.run { background: var(--ok); color: #06281e; }
+    .ctl-btn.hold { background: var(--accent); color: #1f1206; }
+    .ctl-btn.ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
+    .ctl-btn.ring { background: var(--warn); color: #fff; }
+
+    .lap-pill {
+      font-size: 11px;
+      color: var(--sub);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top" id="topBar">
+      <div class="seg">
+        <button class="seg-btn active" data-tab="clock">시계</button>
+        <button class="seg-btn" data-tab="stopwatch">스톱워치</button>
+        <button class="seg-btn" data-tab="timer">타이머</button>
+      </div>
+      <button class="tool-btn" id="drawerBtn" title="스타일 및 알람">🎨</button>
+      <button class="tool-btn" id="hideBtn" title="UI 숨기기">👁️</button>
+    </header>
+
+    <section class="drawer hidden" id="drawer">
+      <div class="d-row">
+        <span>배경 사진</span>
+        <div class="d-actions">
+          <label class="pill">
+            선택
+            <input type="file" id="bgInput" accept="image/*" />
+          </label>
+          <button class="pill" id="bgClearBtn">기본</button>
+        </div>
+      </div>
+
+      <div class="d-row">
+        <span>배경 어둡기</span>
+        <input type="range" id="dimInput" min="0" max="75" value="30" />
+      </div>
+
+      <div class="d-row">
+        <span>바늘 색 (시/분/초)</span>
+        <div class="d-actions">
+          <input type="color" id="hCol" value="#fb923c" />
+          <input type="color" id="mCol" value="#38bdf8" />
+          <input type="color" id="sCol" value="#f87171" />
+        </div>
+      </div>
+
+      <div class="d-row">
+        <span>숫자 서체</span>
+        <select id="numFont">
+          <option value="sans">모던 산세리프</option>
+          <option value="round">둥근 서체</option>
+          <option value="serif">세리프</option>
+        </select>
+      </div>
+
+      <div class="d-row">
+        <span>알람 음원</span>
+        <div class="d-actions">
+          <select id="sndChoice">
+            <option value="chime">차임</option>
+            <option value="bell">벨</option>
+            <option value="beep">비프</option>
+            <option value="custom" id="customOpt" disabled>내 파일 (없음)</option>
+          </select>
+          <label class="pill">
+            🎵 파일
+            <input type="file" id="sndFile" accept="audio/*" />
+          </label>
+          <button class="pill" id="sndTestBtn">🔊</button>
+        </div>
+      </div>
+
+      <div class="d-row">
+        <span>시간 숫자 카드</span>
+        <input type="checkbox" id="showReadout" checked style="width:18px;height:18px;accent-color:#fb923c;" />
+      </div>
+    </section>
+
+    <main class="center-area">
+      <div class="ring-stage" id="ringStage" title="더블 탭해서 UI 숨기기">
+        <canvas id="ringCanvas" width="640" height="640"></canvas>
+      </div>
+
+      <div class="readout-card" id="readoutCard">
+        <span class="mode-tag" id="modeTag">CLOCK</span>
+        <span class="time-readout" id="timeReadout">00:00:00</span>
+      </div>
+    </main>
+
+    <footer class="bottom-card" id="bottomBar">
+      <div id="swPanel" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div class="lap-pill hidden" id="lapPill"></div>
+        <div class="ctl-row">
+          <button class="ctl-btn ghost" id="swReset">초기화</button>
+          <button class="ctl-btn run" id="swStart">시작</button>
+        </div>
+      </div>
+
+      <div id="tmPanel" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div class="quick-chips" id="quickChips">
+          <button class="q-chip" data-s="60">+1분</button>
+          <button class="q-chip" data-s="300">+5분</button>
+          <button class="q-chip" data-s="600">+10분</button>
+          <button class="q-chip" data-s="1800">+30분</button>
+          <button class="q-chip" data-s="3600">+1시간</button>
+        </div>
+        <div class="hms-box" id="hmsBox">
+          <input type="number" id="tH" min="0" max="23" value="0" /><span>시</span>
+          <input type="number" id="tM" min="0" max="59" value="5" /><span>분</span>
+          <input type="number" id="tS" min="0" max="59" value="0" /><span>초</span>
+        </div>
+        <div class="ctl-row">
+          <button class="ctl-btn ghost" id="tmReset">초기화</button>
+          <button class="ctl-btn run" id="tmStart">시작</button>
+          <button class="ctl-btn ring hidden" id="alarmOff">🔔 알람 끄기</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("ringCanvas");
+    const ctx = canvas.getContext("2d");
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const outerR = 306;
+
+    // 정적 배경 + 12시 숫자 + 60눈금 캐시
+    const staticCanvas = document.createElement("canvas");
+    staticCanvas.width = canvas.width;
+    staticCanvas.height = canvas.height;
+    const sctx = staticCanvas.getContext("2d");
+
+    let tab = "clock";
+    let hiddenUI = false;
+    let photo = null;
+    let prevNow = null;
+
+    let swOn = false;
+    let swElapsed = 0;
+    let lapNum = 0;
+
+    let tmOn = false;
+    let tmFull = 5 * 60 * 1000;
+    let tmLeft = tmFull;
+
+    let isAlarm = false;
+    let alarmLoop = null;
+    let actx = null;
+    let userAudioUrl = null;
+    let userAudio = null;
+    let previewStop = null;
+
+    const topBar = document.getElementById("topBar");
+    const bottomBar = document.getElementById("bottomBar");
+    const drawerBtn = document.getElementById("drawerBtn");
+    const hideBtn = document.getElementById("hideBtn");
+    const drawer = document.getElementById("drawer");
+    const ringStage = document.getElementById("ringStage");
+
+    const segBtns = document.querySelectorAll(".seg-btn");
+    const swPanel = document.getElementById("swPanel");
+    const tmPanel = document.getElementById("tmPanel");
+    const readoutCard = document.getElementById("readoutCard");
+    const modeTag = document.getElementById("modeTag");
+    const timeReadout = document.getElementById("timeReadout");
+
+    const bgInput = document.getElementById("bgInput");
+    const bgClearBtn = document.getElementById("bgClearBtn");
+    const dimInput = document.getElementById("dimInput");
+    const hCol = document.getElementById("hCol");
+    const mCol = document.getElementById("mCol");
+    const sCol = document.getElementById("sCol");
+    const numFont = document.getElementById("numFont");
+    const sndChoice = document.getElementById("sndChoice");
+    const customOpt = document.getElementById("customOpt");
+    const sndFile = document.getElementById("sndFile");
+    const sndTestBtn = document.getElementById("sndTestBtn");
+    const showReadout = document.getElementById("showReadout");
+
+    const swStart = document.getElementById("swStart");
+    const swReset = document.getElementById("swReset");
+    const lapPill = document.getElementById("lapPill");
+
+    const tH = document.getElementById("tH");
+    const tM = document.getElementById("tM");
+    const tS = document.getElementById("tS");
+    const tmStart = document.getElementById("tmStart");
+    const tmReset = document.getElementById("tmReset");
+    const alarmOff = document.getElementById("alarmOff");
+    const quickChips = document.getElementById("quickChips");
+    const hmsBox = document.getElementById("hmsBox");
+
+    function getFont() {
+      if (numFont.value === "round") return "700 40px 'Comic Sans MS', 'Chalkboard SE', sans-serif";
+      if (numFont.value === "serif") return "700 40px Georgia, serif";
+      return "700 38px -apple-system, BlinkMacSystemFont, sans-serif";
+    }
+
+    function paintStatic() {
+      sctx.clearRect(0, 0, staticCanvas.width, staticCanvas.height);
+      sctx.save();
+      sctx.beginPath();
+      sctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      sctx.clip();
+
+      if (photo) {
+        const sc = Math.max((outerR * 2) / photo.width, (outerR * 2) / photo.height);
+        const w = photo.width * sc;
+        const h = photo.height * sc;
+        sctx.drawImage(photo, cx - w / 2, cy - h / 2, w, h);
+        const shade = Math.min(0.88, Number(dimInput.value) / 100 + 0.18);
+        sctx.fillStyle = `rgba(11, 12, 16, ${shade})`;
+        sctx.fillRect(0, 0, staticCanvas.width, staticCanvas.height);
+      } else {
+        sctx.fillStyle = "#12141c";
+        sctx.fillRect(0, 0, staticCanvas.width, staticCanvas.height);
+      }
+
+      // 외곽 트랙 링
+      sctx.beginPath();
+      sctx.arc(cx, cy, outerR - 8, 0, Math.PI * 2);
+      sctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      sctx.lineWidth = 10;
+      sctx.stroke();
+
+      // 60분 눈금
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const major = i % 5 === 0;
+        const r1 = outerR - (major ? 26 : 20);
+        const r2 = outerR - 14;
+        sctx.beginPath();
+        sctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        sctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+        sctx.strokeStyle = major ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.35)";
+        sctx.lineWidth = major ? 2.5 : 1.2;
+        sctx.stroke();
+      }
+
+      // 1 ~ 12 숫자 배치
+      sctx.fillStyle = "#f4f6fb";
+      sctx.font = getFont();
+      sctx.textAlign = "center";
+      sctx.textBaseline = "middle";
+      for (let n = 1; n <= 12; n++) {
+        const a = (n / 12) * Math.PI * 2 - Math.PI / 2;
+        const nr = outerR - 54;
+        sctx.fillText(String(n), cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
+      }
+
+      sctx.restore();
+    }
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem("ringClockState") || "{}");
+        if (s.hCol) hCol.value = s.hCol;
+        if (s.mCol) mCol.value = s.mCol;
+        if (s.sCol) sCol.value = s.sCol;
+        if (s.dim !== undefined) dimInput.value = s.dim;
+        if (s.font) numFont.value = s.font;
+        if (s.readout !== undefined) showReadout.checked = s.readout;
+        if (s.snd && s.snd !== "custom") sndChoice.value = s.snd;
+        if (s.h !== undefined) tH.value = s.h;
+        if (s.m !== undefined) tM.value = s.m;
+        if (s.s !== undefined) tS.value = s.s;
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("ringClockState", JSON.stringify({
+          hCol: hCol.value,
+          mCol: mCol.value,
+          sCol: sCol.value,
+          dim: dimInput.value,
+          font: numFont.value,
+          readout: showReadout.checked,
+          snd: sndChoice.value === "custom" ? "chime" : sndChoice.value,
+          h: tH.value,
+          m: tM.value,
+          s: tS.value
+        }));
+      } catch (_) {}
+    }
+
+    loadState();
+    syncTimer();
+    paintStatic();
+    readoutCard.classList.toggle("hidden", !showReadout.checked);
+
+    [hCol, mCol, sCol, dimInput, numFont, sndChoice, showReadout].forEach((el) => {
+      el.addEventListener("input", () => {
+        saveState();
+        if (el === dimInput || el === numFont) paintStatic();
+        if (el === showReadout) readoutCard.classList.toggle("hidden", !showReadout.checked);
+      });
+      el.addEventListener("change", () => {
+        saveState();
+        if (el === dimInput || el === numFont) paintStatic();
+        if (el === showReadout) readoutCard.classList.toggle("hidden", !showReadout.checked);
+      });
+    });
+
+    bgInput.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      if (photo && photo._u) URL.revokeObjectURL(photo._u);
+      const u = URL.createObjectURL(f);
+      const im = new Image();
+      im._u = u;
+      im.onload = () => {
+        photo = im;
+        paintStatic();
+      };
+      im.src = u;
+    });
+
+    bgClearBtn.addEventListener("click", () => {
+      if (photo && photo._u) URL.revokeObjectURL(photo._u);
+      photo = null;
+      paintStatic();
+    });
+
+    sndFile.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      if (userAudioUrl) URL.revokeObjectURL(userAudioUrl);
+      userAudioUrl = URL.createObjectURL(f);
+      customOpt.disabled = false;
+      customOpt.textContent = `🎵 ${f.name}`;
+      sndChoice.value = "custom";
+      if (userAudio) userAudio.pause();
+      userAudio = new Audio(userAudioUrl);
+    });
+
+    function tone(type) {
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const t0 = actx.currentTime;
+        const notes = type === "bell" ? [1174.66, 1396.91, 1567.98]
+          : type === "beep" ? [987.77, 1318.51, 987.77]
+          : [783.99, 987.77, 1174.66];
+        notes.forEach((hz, idx) => {
+          const o = actx.createOscillator();
+          const g = actx.createGain();
+          o.type = type === "beep" ? "square" : type === "bell" ? "sine" : "triangle";
+          const at = t0 + idx * 0.16;
+          o.frequency.setValueAtTime(hz, at);
+          g.gain.setValueAtTime(type === "beep" ? 0.14 : 0.28, at);
+          g.gain.exponentialRampToValueAtTime(0.001, at + 0.15);
+          o.connect(g);
+          g.connect(actx.destination);
+          o.start(at);
+          o.stop(at + 0.16);
+        });
+      } catch (_) {}
+    }
+
+    sndTestBtn.addEventListener("click", () => {
+      if (isAlarm) return;
+      if (previewStop) clearTimeout(previewStop);
+      if (sndChoice.value === "custom" && userAudio) {
+        userAudio.currentTime = 0;
+        userAudio.loop = false;
+        userAudio.play().catch(() => tone("chime"));
+        previewStop = setTimeout(() => {
+          if (userAudio && !isAlarm) userAudio.pause();
+        }, 1500);
+      } else {
+        tone(sndChoice.value);
+      }
+    });
+
+    function startAlert() {
+      stopAlert();
+      isAlarm = true;
+      alarmOff.classList.remove("hidden");
+      tmStart.classList.add("hidden");
+      if (sndChoice.value === "custom" && userAudio) {
+        userAudio.currentTime = 0;
+        userAudio.loop = true;
+        userAudio.play().catch(() => {
+          tone("chime");
+          alarmLoop = setInterval(() => tone("chime"), 1100);
+        });
+      } else {
+        tone(sndChoice.value);
+        alarmLoop = setInterval(() => tone(sndChoice.value), 1100);
+      }
+    }
+
+    function stopAlert() {
+      isAlarm = false;
+      alarmOff.classList.add("hidden");
+      tmStart.classList.remove("hidden");
+      if (alarmLoop) {
+        clearInterval(alarmLoop);
+        alarmLoop = null;
+      }
+      if (userAudio) {
+        userAudio.pause();
+        userAudio.currentTime = 0;
+      }
+    }
+
+    alarmOff.addEventListener("click", () => {
+      stopAlert();
+      syncTimer();
+    });
+
+    function toggleHide(next) {
+      hiddenUI = next;
+      topBar.classList.toggle("fade-out", hiddenUI);
+      bottomBar.classList.toggle("fade-out", hiddenUI);
+      hideBtn.classList.toggle("dimmed", hiddenUI);
+      if (hiddenUI) drawer.classList.add("hidden");
+    }
+
+    hideBtn.addEventListener("click", () => toggleHide(!hiddenUI));
+    ringStage.addEventListener("dblclick", () => toggleHide(!hiddenUI));
+
+    drawerBtn.addEventListener("click", () => {
+      drawer.classList.toggle("hidden");
+    });
+
+    segBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        tab = b.dataset.tab;
+        segBtns.forEach((x) => x.classList.toggle("active", x === b));
+        drawer.classList.add("hidden");
+        swPanel.classList.toggle("hidden", tab !== "stopwatch");
+        tmPanel.classList.toggle("hidden", tab !== "timer");
+        modeTag.textContent = tab === "clock" ? "CLOCK" : tab === "stopwatch" ? "STOPWATCH" : "TIMER";
+      });
+    });
+
+    swStart.addEventListener("click", () => {
+      if (swOn) {
+        swOn = false;
+        swStart.textContent = "재개";
+        swStart.className = "ctl-btn run";
+        swReset.textContent = "초기화";
+      } else {
+        swOn = true;
+        prevNow = performance.now();
+        swStart.textContent = "일시정지";
+        swStart.className = "ctl-btn hold";
+        swReset.textContent = "랩";
+      }
+    });
+
+    swReset.addEventListener("click", () => {
+      if (swOn) {
+        lapNum += 1;
+        lapPill.classList.remove("hidden");
+        lapPill.textContent = `랩 ${lapNum} · ${fmtTime(swElapsed, true)}`;
+      } else {
+        swElapsed = 0;
+        lapNum = 0;
+        lapPill.classList.add("hidden");
+        swStart.textContent = "시작";
+        swStart.className = "ctl-btn run";
+      }
+    });
+
+    function syncTimer() {
+      const h = Math.max(0, Math.min(23, parseInt(tH.value, 10) || 0));
+      const m = Math.max(0, Math.min(59, parseInt(tM.value, 10) || 0));
+      const s = Math.max(0, Math.min(59, parseInt(tS.value, 10) || 0));
+      tH.value = h;
+      tM.value = m;
+      tS.value = s;
+      tmFull = (h * 3600 + m * 60 + s) * 1000;
+      tmLeft = tmFull;
+      saveState();
+    }
+
+    [tH, tM, tS].forEach((inp) => {
+      inp.addEventListener("change", () => {
+        if (!tmOn) syncTimer();
+      });
+    });
+
+    document.querySelectorAll(".q-chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        if (tmOn) return;
+        stopAlert();
+        const add = parseInt(c.dataset.s, 10);
+        const cur = (parseInt(tH.value, 10) || 0) * 3600 +
+          (parseInt(tM.value, 10) || 0) * 60 +
+          (parseInt(tS.value, 10) || 0);
+        const next = Math.min(23 * 3600 + 59 * 60 + 59, cur + add);
+        tH.value = Math.floor(next / 3600);
+        tM.value = Math.floor((next % 3600) / 60);
+        tS.value = next % 60;
+        syncTimer();
+      });
+    });
+
+    tmStart.addEventListener("click", () => {
+      stopAlert();
+      if (tmOn) {
+        tmOn = false;
+        tmStart.textContent = "재개";
+        tmStart.className = "ctl-btn run";
+        quickChips.style.opacity = "1";
+        hmsBox.style.opacity = "1";
+      } else {
+        if (tmLeft <= 0) syncTimer();
+        if (tmLeft <= 0) return;
+        tmOn = true;
+        prevNow = performance.now();
+        tmStart.textContent = "일시정지";
+        tmStart.className = "ctl-btn hold";
+        quickChips.style.opacity = "0.4";
+        hmsBox.style.opacity = "0.4";
+      }
+    });
+
+    tmReset.addEventListener("click", () => {
+      stopAlert();
+      tmOn = false;
+      tmStart.textContent = "시작";
+      tmStart.className = "ctl-btn run";
+      quickChips.style.opacity = "1";
+      hmsBox.style.opacity = "1";
+      syncTimer();
+    });
+
+    function z2(n) { return String(n).padStart(2, "0"); }
+
+    function fmtTime(ms, centi = false) {
+      const sec = Math.max(0, ms / 1000);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.floor(sec % 60);
+      const cs = Math.floor((ms % 1000) / 10);
+      if (centi) return h > 0 ? `${z2(h)}:${z2(m)}:${z2(s)}.${z2(cs)}` : `${z2(m)}:${z2(s)}.${z2(cs)}`;
+      return h > 0 ? `${z2(h)}:${z2(m)}:${z2(s)}` : `${z2(m)}:${z2(s)}`;
+    }
+
+    function drawProgressArc(ratio, color) {
+      if (ratio <= 0) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR - 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, ratio));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPointer(val, maxV, len, thick, color, tail = 18) {
+      const ang = (val / maxV) * Math.PI * 2 - Math.PI / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(-tail, 0);
+      ctx.lineTo(len, 0);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thick;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function frame(now) {
+      if (prevNow === null) prevNow = now;
+      const dt = now - prevNow;
+      prevNow = now;
+
+      if (swOn) swElapsed += dt;
+      if (tmOn) {
+        tmLeft -= dt;
+        if (tmLeft <= 0) {
+          tmLeft = 0;
+          tmOn = false;
+          tmStart.textContent = "시작";
+          tmStart.className = "ctl-btn run";
+          quickChips.style.opacity = "1";
+          hmsBox.style.opacity = "1";
+          startAlert();
+        }
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.drawImage(staticCanvas, 0, 0);
+
+      if (isAlarm && Math.floor(now / 260) % 2 === 0) {
+        ctx.strokeStyle = "#f87171";
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR - 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (tab === "clock") {
+        const d = new Date();
+        const s = d.getSeconds() + d.getMilliseconds() / 1000;
+        const m = d.getMinutes() + s / 60;
+        const h = (d.getHours() % 12) + m / 60;
+        drawProgressArc(s / 60, sCol.value);
+        drawPointer(h, 12, 132, 9.5, hCol.value, 20);
+        drawPointer(m, 60, 200, 7, mCol.value, 24);
+        drawPointer(s, 60, 228, 3.5, sCol.value, 36);
+        timeReadout.textContent = `${z2(d.getHours())}:${z2(d.getMinutes())}:${z2(d.getSeconds())}`;
+      } else if (tab === "stopwatch") {
+        const tot = swElapsed / 1000;
+        const s = tot % 60;
+        const m = (tot / 60) % 60;
+        drawProgressArc(s / 60, mCol.value);
+        drawPointer(m, 60, 188, 7, mCol.value, 22);
+        drawPointer(s, 60, 228, 3.8, sCol.value, 36);
+        timeReadout.textContent = fmtTime(swElapsed, true);
+      } else {
+        const tot = tmLeft / 1000;
+        const s = tot % 60;
+        const m = (tot / 60) % 60;
+        const h = (tot / 3600) % 12;
+        const ratio = tmFull > 0 ? tmLeft / tmFull : 0;
+        drawProgressArc(ratio, hCol.value);
+        drawPointer(h, 12, 132, 9.5, hCol.value, 20);
+        drawPointer(m, 60, 200, 7, mCol.value, 24);
+        drawPointer(s, 60, 228, 3.5, sCol.value, 36);
+        timeReadout.textContent = fmtTime(Math.ceil(tmLeft / 1000) * 1000, false);
+      }
+
+      // 중앙 캡
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
+      ctx.fillStyle = sCol.value;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
