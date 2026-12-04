@@ -5,18 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Minimal Ring Clock</title>
+  <title>fromis_9 Clock</title>
   <style>
     :root {
-      --bg: #0b0c10;
-      --card: rgba(23, 25, 33, 0.88);
-      --card-2: #222634;
-      --line: rgba(255, 255, 255, 0.13);
-      --text: #f4f6fb;
-      --sub: #98a0b3;
-      --accent: #fb923c;
-      --ok: #34d399;
-      --warn: #f87171;
+      --bg: #110d14;
+      --bg-glow: radial-gradient(circle at 50% 20%, rgba(255, 118, 158, 0.16), transparent 60%),
+                 radial-gradient(circle at 80% 80%, rgba(255, 179, 128, 0.12), transparent 55%),
+                 #110d14;
+      --card: rgba(31, 22, 34, 0.88);
+      --card-2: #342338;
+      --line: rgba(255, 194, 214, 0.18);
+      --text: #fff8fa;
+      --sub: #c7a9b6;
+      --accent: #ff7fa6;
+      --accent-2: #ffb58a;
+      --ok: #5eead4;
+      --warn: #fb7185;
     }
 
     * {
@@ -30,7 +34,7 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: var(--bg);
+      background: var(--bg-glow);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", sans-serif;
       overflow: hidden;
@@ -58,6 +62,21 @@
       transition: opacity 0.2s ease;
     }
 
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent-2);
+      white-space: nowrap;
+    }
+
     .seg {
       flex: 1;
       display: grid;
@@ -81,8 +100,9 @@
     }
 
     .seg-btn.active {
-      background: var(--card-2);
+      background: linear-gradient(135deg, rgba(255, 127, 166, 0.28), rgba(255, 181, 138, 0.22));
       color: var(--text);
+      border: 1px solid rgba(255, 166, 193, 0.28);
     }
 
     .tool-btn {
@@ -109,16 +129,18 @@
       top: 58px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(92vw, 390px);
-      background: #151720;
+      width: min(92vw, 410px);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #1b121e;
       border: 1px solid var(--line);
       border-radius: 20px;
       padding: 15px;
       z-index: 40;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+      gap: 11px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75);
     }
 
     .hidden {
@@ -138,12 +160,35 @@
       font-size: 13px;
     }
 
+    .d-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
     .d-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
       justify-content: flex-end;
+    }
+
+    .phrase-input {
+      width: 100%;
+      background: #110b13;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .phrase-input::placeholder {
+      color: var(--sub);
     }
 
     .pill, label.pill, select {
@@ -162,7 +207,7 @@
 
     input[type="file"] { display: none; }
     input[type="color"] { width: 26px; height: 26px; border: none; background: transparent; cursor: pointer; }
-    input[type="range"] { width: 108px; accent-color: var(--accent); }
+    input[type="range"] { width: 100px; accent-color: var(--accent); }
 
     .center-area {
       flex: 1;
@@ -176,11 +221,12 @@
     }
 
     .ring-stage {
-      width: min(90vw, 72vh, 560px);
-      height: min(90vw, 72vh, 560px);
+      width: min(88vw, 66vh, 520px);
+      height: min(88vw, 66vh, 520px);
       border-radius: 50%;
       cursor: pointer;
       position: relative;
+      box-shadow: 0 0 42px rgba(255, 127, 166, 0.14);
     }
 
     canvas {
@@ -188,6 +234,20 @@
       height: 100%;
       border-radius: 50%;
       display: block;
+    }
+
+    .phrase-banner {
+      max-width: min(90vw, 480px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 7px 16px;
+      font-weight: 700;
+      text-align: center;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+      line-height: 1.35;
     }
 
     .readout-card {
@@ -203,8 +263,8 @@
 
     .mode-tag {
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       color: var(--accent);
       text-transform: uppercase;
     }
@@ -260,7 +320,7 @@
 
     .hms-box input {
       width: 42px;
-      background: #0d0f14;
+      background: #110b13;
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 7px;
@@ -268,6 +328,8 @@
       font-size: 13px;
       font-weight: 700;
       text-align: center;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .ctl-row {
@@ -286,8 +348,8 @@
       min-width: 96px;
     }
 
-    .ctl-btn.run { background: var(--ok); color: #06281e; }
-    .ctl-btn.hold { background: var(--accent); color: #1f1206; }
+    .ctl-btn.run { background: var(--ok); color: #052824; }
+    .ctl-btn.hold { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #240c16; }
     .ctl-btn.ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .ctl-btn.ring { background: var(--warn); color: #fff; }
 
@@ -304,6 +366,7 @@
 <body>
   <div class="wrap">
     <header class="top" id="topBar">
+      <div class="brand-badge">♡ fromis_9</div>
       <div class="seg">
         <button class="seg-btn active" data-tab="clock">시계</button>
         <button class="seg-btn" data-tab="stopwatch">스톱워치</button>
@@ -314,6 +377,29 @@
     </header>
 
     <section class="drawer hidden" id="drawer">
+      <div class="d-col">
+        <div class="d-row">
+          <span>내 문구 입력 (길이별 자동 줄바꿈)</span>
+          <button class="pill" id="phraseClearBtn">지우기</button>
+        </div>
+        <input type="text" class="phrase-input" id="phraseInput" maxlength="90" placeholder="예: fromis_9 · 오늘도 반짝이는 하루" />
+      </div>
+
+      <div class="d-row">
+        <span>문구 위치 / 색 / 크기</span>
+        <div class="d-actions">
+          <select id="phrasePos">
+            <option value="bottom">시계 아래 카드</option>
+            <option value="dial-top">다이얼 위쪽</option>
+            <option value="dial-bottom">다이얼 아래쪽</option>
+          </select>
+          <input type="color" id="phraseColor" value="#ffb4cb" />
+          <input type="range" id="phraseSize" min="13" max="26" value="15" style="width:74px;" />
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--line);" />
+
       <div class="d-row">
         <span>배경 사진</span>
         <div class="d-actions">
@@ -327,23 +413,23 @@
 
       <div class="d-row">
         <span>배경 어둡기</span>
-        <input type="range" id="dimInput" min="0" max="75" value="30" />
+        <input type="range" id="dimInput" min="0" max="75" value="28" />
       </div>
 
       <div class="d-row">
         <span>바늘 색 (시/분/초)</span>
         <div class="d-actions">
-          <input type="color" id="hCol" value="#fb923c" />
-          <input type="color" id="mCol" value="#38bdf8" />
-          <input type="color" id="sCol" value="#f87171" />
+          <input type="color" id="hCol" value="#ff7fa6" />
+          <input type="color" id="mCol" value="#ffb58a" />
+          <input type="color" id="sCol" value="#ff5c8a" />
         </div>
       </div>
 
       <div class="d-row">
         <span>숫자 서체</span>
         <select id="numFont">
-          <option value="sans">모던 산세리프</option>
           <option value="round">둥근 서체</option>
+          <option value="sans">모던 산세리프</option>
           <option value="serif">세리프</option>
         </select>
       </div>
@@ -367,7 +453,7 @@
 
       <div class="d-row">
         <span>시간 숫자 카드</span>
-        <input type="checkbox" id="showReadout" checked style="width:18px;height:18px;accent-color:#fb923c;" />
+        <input type="checkbox" id="showReadout" checked style="width:18px;height:18px;accent-color:#ff7fa6;" />
       </div>
     </section>
 
@@ -375,6 +461,8 @@
       <div class="ring-stage" id="ringStage" title="더블 탭해서 UI 숨기기">
         <canvas id="ringCanvas" width="640" height="640"></canvas>
       </div>
+
+      <div class="phrase-banner hidden" id="phraseBanner"></div>
 
       <div class="readout-card" id="readoutCard">
         <span class="mode-tag" id="modeTag">CLOCK</span>
@@ -420,7 +508,6 @@
     const cy = canvas.height / 2;
     const outerR = 306;
 
-    // 정적 배경 + 12시 숫자 + 60눈금 캐시
     const staticCanvas = document.createElement("canvas");
     staticCanvas.width = canvas.width;
     staticCanvas.height = canvas.height;
@@ -460,6 +547,13 @@
     const modeTag = document.getElementById("modeTag");
     const timeReadout = document.getElementById("timeReadout");
 
+    const phraseInput = document.getElementById("phraseInput");
+    const phraseClearBtn = document.getElementById("phraseClearBtn");
+    const phrasePos = document.getElementById("phrasePos");
+    const phraseColor = document.getElementById("phraseColor");
+    const phraseSize = document.getElementById("phraseSize");
+    const phraseBanner = document.getElementById("phraseBanner");
+
     const bgInput = document.getElementById("bgInput");
     const bgClearBtn = document.getElementById("bgClearBtn");
     const dimInput = document.getElementById("dimInput");
@@ -487,9 +581,70 @@
     const hmsBox = document.getElementById("hmsBox");
 
     function getFont() {
-      if (numFont.value === "round") return "700 40px 'Comic Sans MS', 'Chalkboard SE', sans-serif";
+      if (numFont.value === "sans") return "700 38px -apple-system, BlinkMacSystemFont, sans-serif";
       if (numFont.value === "serif") return "700 40px Georgia, serif";
-      return "700 38px -apple-system, BlinkMacSystemFont, sans-serif";
+      return "700 40px 'Comic Sans MS', 'Chalkboard SE', sans-serif";
+    }
+
+    function getPhraseFont(px) {
+      if (numFont.value === "sans") return `700 ${px}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif`;
+      if (numFont.value === "serif") return `700 ${px}px Georgia, serif`;
+      return `700 ${px}px 'Comic Sans MS', 'Chalkboard SE', sans-serif`;
+    }
+
+    // 글자 길이에 따라 균형 있게 줄바꿈 배분
+    function wrapTextByLength(text, targetMaxLines = 3) {
+      const clean = text.trim().replace(/\s+/g, " ");
+      if (!clean) return [];
+
+      // 공백 기준 토큰 분할 (긴 단어/한글 연속 구간도 잘게 나눔)
+      const rawParts = clean.split(" ");
+      const tokens = [];
+      rawParts.forEach((part, idx) => {
+        if (idx > 0) tokens.push(" ");
+        if (part.length > 10) {
+          for (let i = 0; i < part.length; i += 6) {
+            tokens.push(part.slice(i, i + 6));
+          }
+        } else {
+          tokens.push(part);
+        }
+      });
+
+      const totalLen = clean.length;
+      const linesCount = totalLen <= 12 ? 1 : totalLen <= 28 ? 2 : Math.min(targetMaxLines, Math.ceil(totalLen / 14));
+      const idealPerLine = Math.max(6, Math.ceil(totalLen / linesCount));
+
+      const lines = [];
+      let cur = "";
+
+      tokens.forEach((tok) => {
+        const next = cur + tok;
+        if (cur.length > 0 && next.trim().length > idealPerLine && lines.length < targetMaxLines - 1) {
+          lines.push(cur.trim());
+          cur = tok === " " ? "" : tok;
+        } else {
+          cur = next;
+        }
+      });
+
+      if (cur.trim().length > 0) {
+        lines.push(cur.trim());
+      }
+
+      return lines;
+    }
+
+    function updatePhraseBanner() {
+      const txt = phraseInput.value.trim();
+      const showBottom = txt.length > 0 && phrasePos.value === "bottom";
+      phraseBanner.classList.toggle("hidden", !showBottom);
+      if (showBottom) {
+        const lines = wrapTextByLength(txt, 3);
+        phraseBanner.textContent = lines.join("\n");
+        phraseBanner.style.color = phraseColor.value;
+        phraseBanner.style.fontSize = `${phraseSize.value}px`;
+      }
     }
 
     function paintStatic() {
@@ -505,17 +660,21 @@
         const h = photo.height * sc;
         sctx.drawImage(photo, cx - w / 2, cy - h / 2, w, h);
         const shade = Math.min(0.88, Number(dimInput.value) / 100 + 0.18);
-        sctx.fillStyle = `rgba(11, 12, 16, ${shade})`;
+        sctx.fillStyle = `rgba(17, 13, 20, ${shade})`;
         sctx.fillRect(0, 0, staticCanvas.width, staticCanvas.height);
       } else {
-        sctx.fillStyle = "#12141c";
+        const grad = sctx.createRadialGradient(cx, cy - 70, 20, cx, cy, outerR);
+        grad.addColorStop(0, "#29182e");
+        grad.addColorStop(0.65, "#191120");
+        grad.addColorStop(1, "#100b14");
+        sctx.fillStyle = grad;
         sctx.fillRect(0, 0, staticCanvas.width, staticCanvas.height);
       }
 
       // 외곽 트랙 링
       sctx.beginPath();
       sctx.arc(cx, cy, outerR - 8, 0, Math.PI * 2);
-      sctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      sctx.strokeStyle = "rgba(255, 194, 214, 0.16)";
       sctx.lineWidth = 10;
       sctx.stroke();
 
@@ -528,13 +687,13 @@
         sctx.beginPath();
         sctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
         sctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-        sctx.strokeStyle = major ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.35)";
+        sctx.strokeStyle = major ? "rgba(255, 240, 246, 0.9)" : "rgba(255, 194, 214, 0.35)";
         sctx.lineWidth = major ? 2.5 : 1.2;
         sctx.stroke();
       }
 
       // 1 ~ 12 숫자 배치
-      sctx.fillStyle = "#f4f6fb";
+      sctx.fillStyle = "#fff8fa";
       sctx.font = getFont();
       sctx.textAlign = "center";
       sctx.textBaseline = "middle";
@@ -544,12 +703,36 @@
         sctx.fillText(String(n), cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
       }
 
+      // 다이얼 내부 다중 라인 문구 렌더링
+      const txt = phraseInput.value.trim();
+      if (txt && phrasePos.value !== "bottom") {
+        const lines = wrapTextByLength(txt, 3);
+        const basePx = Math.max(16, Math.min(28, Math.round(Number(phraseSize.value) * (lines.length > 1 ? 1.15 : 1.38))));
+        const lineHeight = basePx * 1.25;
+        const blockHeight = lineHeight * lines.length;
+        const centerY = phrasePos.value === "dial-top" ? cy - 102 : cy + 108;
+        const startY = centerY - blockHeight / 2 + lineHeight / 2;
+
+        sctx.font = getPhraseFont(basePx);
+        sctx.fillStyle = phraseColor.value;
+        sctx.textAlign = "center";
+        sctx.textBaseline = "middle";
+
+        lines.forEach((line, idx) => {
+          sctx.fillText(line, cx, startY + idx * lineHeight, 310);
+        });
+      }
+
       sctx.restore();
     }
 
     function loadState() {
       try {
-        const s = JSON.parse(localStorage.getItem("ringClockState") || "{}");
+        const s = JSON.parse(localStorage.getItem("fromisClockState") || "{}");
+        phraseInput.value = s.phrase !== undefined ? s.phrase : "fromis_9 · ALWAYS WITH YOU";
+        if (s.phrasePos) phrasePos.value = s.phrasePos;
+        if (s.phraseColor) phraseColor.value = s.phraseColor;
+        if (s.phraseSize) phraseSize.value = s.phraseSize;
         if (s.hCol) hCol.value = s.hCol;
         if (s.mCol) mCol.value = s.mCol;
         if (s.sCol) sCol.value = s.sCol;
@@ -560,12 +743,18 @@
         if (s.h !== undefined) tH.value = s.h;
         if (s.m !== undefined) tM.value = s.m;
         if (s.s !== undefined) tS.value = s.s;
-      } catch (_) {}
+      } catch (_) {
+        phraseInput.value = "fromis_9 · ALWAYS WITH YOU";
+      }
     }
 
     function saveState() {
       try {
-        localStorage.setItem("ringClockState", JSON.stringify({
+        localStorage.setItem("fromisClockState", JSON.stringify({
+          phrase: phraseInput.value,
+          phrasePos: phrasePos.value,
+          phraseColor: phraseColor.value,
+          phraseSize: phraseSize.value,
           hCol: hCol.value,
           mCol: mCol.value,
           sCol: sCol.value,
@@ -582,8 +771,29 @@
 
     loadState();
     syncTimer();
+    updatePhraseBanner();
     paintStatic();
     readoutCard.classList.toggle("hidden", !showReadout.checked);
+
+    [phraseInput, phrasePos, phraseColor, phraseSize].forEach((el) => {
+      el.addEventListener("input", () => {
+        saveState();
+        updatePhraseBanner();
+        paintStatic();
+      });
+      el.addEventListener("change", () => {
+        saveState();
+        updatePhraseBanner();
+        paintStatic();
+      });
+    });
+
+    phraseClearBtn.addEventListener("click", () => {
+      phraseInput.value = "";
+      saveState();
+      updatePhraseBanner();
+      paintStatic();
+    });
 
     [hCol, mCol, sCol, dimInput, numFont, sndChoice, showReadout].forEach((el) => {
       el.addEventListener("input", () => {
@@ -892,7 +1102,7 @@
       ctx.drawImage(staticCanvas, 0, 0);
 
       if (isAlarm && Math.floor(now / 260) % 2 === 0) {
-        ctx.strokeStyle = "#f87171";
+        ctx.strokeStyle = "#fb7185";
         ctx.lineWidth = 12;
         ctx.beginPath();
         ctx.arc(cx, cy, outerR - 6, 0, Math.PI * 2);
@@ -930,7 +1140,6 @@
         timeReadout.textContent = fmtTime(Math.ceil(tmLeft / 1000) * 1000, false);
       }
 
-      // 중앙 캡
       ctx.beginPath();
       ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
       ctx.fillStyle = sCol.value;
