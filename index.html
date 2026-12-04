@@ -205,6 +205,18 @@
       white-space: nowrap;
     }
 
+    .reset-all-btn {
+      width: 100%;
+      background: rgba(251, 113, 133, 0.16);
+      color: #ffd4dc;
+      border: 1px solid rgba(251, 113, 133, 0.36);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     input[type="file"] { display: none; }
     input[type="color"] { width: 26px; height: 26px; border: none; background: transparent; cursor: pointer; }
     input[type="range"] { width: 100px; accent-color: var(--accent); }
@@ -455,6 +467,8 @@
         <span>시간 숫자 카드</span>
         <input type="checkbox" id="showReadout" checked style="width:18px;height:18px;accent-color:#ff7fa6;" />
       </div>
+
+      <button class="reset-all-btn" id="resetAllBtn">↺ 설정 초기화</button>
     </section>
 
     <main class="center-area">
@@ -502,6 +516,23 @@
   </div>
 
   <script>
+    const DEFAULT_PREFS = Object.freeze({
+      phrase: "fromis_9 · ALWAYS WITH YOU",
+      phrasePos: "bottom",
+      phraseColor: "#ffb4cb",
+      phraseSize: "15",
+      hCol: "#ff7fa6",
+      mCol: "#ffb58a",
+      sCol: "#ff5c8a",
+      dim: "28",
+      font: "round",
+      readout: true,
+      snd: "chime",
+      h: "0",
+      m: "5",
+      s: "0"
+    });
+
     const canvas = document.getElementById("ringCanvas");
     const ctx = canvas.getContext("2d");
     const cx = canvas.width / 2;
@@ -566,6 +597,7 @@
     const sndFile = document.getElementById("sndFile");
     const sndTestBtn = document.getElementById("sndTestBtn");
     const showReadout = document.getElementById("showReadout");
+    const resetAllBtn = document.getElementById("resetAllBtn");
 
     const swStart = document.getElementById("swStart");
     const swReset = document.getElementById("swReset");
@@ -592,12 +624,10 @@
       return `700 ${px}px 'Comic Sans MS', 'Chalkboard SE', sans-serif`;
     }
 
-    // 글자 길이에 따라 균형 있게 줄바꿈 배분
     function wrapTextByLength(text, targetMaxLines = 3) {
       const clean = text.trim().replace(/\s+/g, " ");
       if (!clean) return [];
 
-      // 공백 기준 토큰 분할 (긴 단어/한글 연속 구간도 잘게 나눔)
       const rawParts = clean.split(" ");
       const tokens = [];
       rawParts.forEach((part, idx) => {
@@ -671,14 +701,12 @@
         sctx.fillRect(0, 0, staticCanvas.width, staticCanvas.height);
       }
 
-      // 외곽 트랙 링
       sctx.beginPath();
       sctx.arc(cx, cy, outerR - 8, 0, Math.PI * 2);
       sctx.strokeStyle = "rgba(255, 194, 214, 0.16)";
       sctx.lineWidth = 10;
       sctx.stroke();
 
-      // 60분 눈금
       for (let i = 0; i < 60; i++) {
         const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
         const major = i % 5 === 0;
@@ -692,7 +720,6 @@
         sctx.stroke();
       }
 
-      // 1 ~ 12 숫자 배치
       sctx.fillStyle = "#fff8fa";
       sctx.font = getFont();
       sctx.textAlign = "center";
@@ -703,7 +730,6 @@
         sctx.fillText(String(n), cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
       }
 
-      // 다이얼 내부 다중 라인 문구 렌더링
       const txt = phraseInput.value.trim();
       if (txt && phrasePos.value !== "bottom") {
         const lines = wrapTextByLength(txt, 3);
@@ -726,25 +752,35 @@
       sctx.restore();
     }
 
+    function applyPrefs(prefs) {
+      phraseInput.value = prefs.phrase;
+      phrasePos.value = prefs.phrasePos;
+      phraseColor.value = prefs.phraseColor;
+      phraseSize.value = prefs.phraseSize;
+      hCol.value = prefs.hCol;
+      mCol.value = prefs.mCol;
+      sCol.value = prefs.sCol;
+      dimInput.value = prefs.dim;
+      numFont.value = prefs.font;
+      showReadout.checked = Boolean(prefs.readout);
+      sndChoice.value = prefs.snd && prefs.snd !== "custom" ? prefs.snd : "chime";
+      tH.value = prefs.h;
+      tM.value = prefs.m;
+      tS.value = prefs.s;
+      readoutCard.classList.toggle("hidden", !showReadout.checked);
+    }
+
     function loadState() {
       try {
         const s = JSON.parse(localStorage.getItem("fromisClockState") || "{}");
-        phraseInput.value = s.phrase !== undefined ? s.phrase : "fromis_9 · ALWAYS WITH YOU";
-        if (s.phrasePos) phrasePos.value = s.phrasePos;
-        if (s.phraseColor) phraseColor.value = s.phraseColor;
-        if (s.phraseSize) phraseSize.value = s.phraseSize;
-        if (s.hCol) hCol.value = s.hCol;
-        if (s.mCol) mCol.value = s.mCol;
-        if (s.sCol) sCol.value = s.sCol;
-        if (s.dim !== undefined) dimInput.value = s.dim;
-        if (s.font) numFont.value = s.font;
-        if (s.readout !== undefined) showReadout.checked = s.readout;
-        if (s.snd && s.snd !== "custom") sndChoice.value = s.snd;
-        if (s.h !== undefined) tH.value = s.h;
-        if (s.m !== undefined) tM.value = s.m;
-        if (s.s !== undefined) tS.value = s.s;
+        applyPrefs({
+          ...DEFAULT_PREFS,
+          ...s,
+          phrase: s.phrase !== undefined ? s.phrase : DEFAULT_PREFS.phrase,
+          snd: s.snd && s.snd !== "custom" ? s.snd : DEFAULT_PREFS.snd
+        });
       } catch (_) {
-        phraseInput.value = "fromis_9 · ALWAYS WITH YOU";
+        applyPrefs(DEFAULT_PREFS);
       }
     }
 
@@ -769,11 +805,16 @@
       } catch (_) {}
     }
 
+    function clearPhoto() {
+      if (photo && photo._u) URL.revokeObjectURL(photo._u);
+      photo = null;
+      bgInput.value = "";
+    }
+
     loadState();
     syncTimer();
     updatePhraseBanner();
     paintStatic();
-    readoutCard.classList.toggle("hidden", !showReadout.checked);
 
     [phraseInput, phrasePos, phraseColor, phraseSize].forEach((el) => {
       el.addEventListener("input", () => {
@@ -811,7 +852,7 @@
     bgInput.addEventListener("change", (e) => {
       const f = e.target.files[0];
       if (!f) return;
-      if (photo && photo._u) URL.revokeObjectURL(photo._u);
+      clearPhoto();
       const u = URL.createObjectURL(f);
       const im = new Image();
       im._u = u;
@@ -823,8 +864,21 @@
     });
 
     bgClearBtn.addEventListener("click", () => {
-      if (photo && photo._u) URL.revokeObjectURL(photo._u);
-      photo = null;
+      clearPhoto();
+      paintStatic();
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      stopAlert();
+      tmOn = false;
+      tmStart.textContent = "시작";
+      tmStart.className = "ctl-btn run";
+      quickChips.style.opacity = "1";
+      hmsBox.style.opacity = "1";
+      clearPhoto();
+      applyPrefs(DEFAULT_PREFS);
+      syncTimer();
+      updatePhraseBanner();
       paintStatic();
     });
 
