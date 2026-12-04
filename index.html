@@ -8,10 +8,11 @@
   <title>fromis_9 Clock</title>
   <style>
     :root {
+      --outer-bg: #110d14;
       --bg-base: #191120;
       --bg-glow: radial-gradient(circle at 50% 20%, rgba(255, 118, 158, 0.16), transparent 60%),
                  radial-gradient(circle at 80% 80%, rgba(255, 179, 128, 0.12), transparent 55%),
-                 var(--bg-base);
+                 var(--outer-bg);
       --card: rgba(31, 22, 34, 0.88);
       --card-2: #342338;
       --line: rgba(255, 194, 214, 0.18);
@@ -205,6 +206,16 @@
       white-space: nowrap;
     }
 
+    .color-chip-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
     .reset-all-btn {
       width: 100%;
       background: rgba(251, 113, 133, 0.16);
@@ -218,7 +229,7 @@
     }
 
     input[type="file"] { display: none; }
-    input[type="color"] { width: 26px; height: 26px; border: none; background: transparent; cursor: pointer; }
+    input[type="color"] { width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; }
     input[type="range"] { width: 100px; accent-color: var(--accent); }
 
     .center-area {
@@ -413,20 +424,25 @@
       <hr style="border:none;border-top:1px solid var(--line);" />
 
       <div class="d-row">
-        <span>배경색 / 배경 사진</span>
+        <span>시계 밖 색 / 안쪽 색</span>
         <div class="d-actions">
-          <input type="color" id="bgCol" value="#191120" title="배경색" />
+          <button type="button" class="color-chip-btn" id="outerBgSwatch" title="시계 밖 색 선택"></button>
+          <input type="color" id="outerBgCol" value="#110d14" aria-label="시계 밖 색" />
+          <button type="button" class="color-chip-btn" id="innerBgSwatch" title="시계 안쪽 색 선택"></button>
+          <input type="color" id="bgCol" value="#191120" aria-label="시계 안쪽 색" />
+        </div>
+      </div>
+
+      <div class="d-row">
+        <span>배경 사진 / 어둡기</span>
+        <div class="d-actions">
           <label class="pill">
             사진
             <input type="file" id="bgInput" accept="image/*" />
           </label>
           <button class="pill" id="bgClearBtn">기본</button>
+          <input type="range" id="dimInput" min="0" max="75" value="28" style="width:74px;" />
         </div>
-      </div>
-
-      <div class="d-row">
-        <span>배경 어둡기</span>
-        <input type="range" id="dimInput" min="0" max="75" value="28" />
       </div>
 
       <div class="d-row">
@@ -522,6 +538,7 @@
       phrasePos: "bottom",
       phraseColor: "#ffb4cb",
       phraseSize: "15",
+      outerBgCol: "#110d14",
       bgCol: "#191120",
       hCol: "#ff7fa6",
       mCol: "#ffb58a",
@@ -587,7 +604,10 @@
     const phraseSize = document.getElementById("phraseSize");
     const phraseBanner = document.getElementById("phraseBanner");
 
+    const outerBgCol = document.getElementById("outerBgCol");
+    const outerBgSwatch = document.getElementById("outerBgSwatch");
     const bgCol = document.getElementById("bgCol");
+    const innerBgSwatch = document.getElementById("innerBgSwatch");
     const bgInput = document.getElementById("bgInput");
     const bgClearBtn = document.getElementById("bgClearBtn");
     const dimInput = document.getElementById("dimInput");
@@ -615,9 +635,15 @@
     const quickChips = document.getElementById("quickChips");
     const hmsBox = document.getElementById("hmsBox");
 
-    function applyBgColor() {
+    function applyBgColors() {
+      document.documentElement.style.setProperty("--outer-bg", outerBgCol.value);
       document.documentElement.style.setProperty("--bg-base", bgCol.value);
+      outerBgSwatch.style.background = outerBgCol.value;
+      innerBgSwatch.style.background = bgCol.value;
     }
+
+    outerBgSwatch.addEventListener("click", () => outerBgCol.click());
+    innerBgSwatch.addEventListener("click", () => bgCol.click());
 
     function shadeHex(hex, percent) {
       const clean = (hex || "#191120").replace("#", "");
@@ -773,6 +799,7 @@
       phrasePos.value = prefs.phrasePos;
       phraseColor.value = prefs.phraseColor;
       phraseSize.value = prefs.phraseSize;
+      outerBgCol.value = prefs.outerBgCol || DEFAULT_PREFS.outerBgCol;
       bgCol.value = prefs.bgCol;
       hCol.value = prefs.hCol;
       mCol.value = prefs.mCol;
@@ -784,7 +811,7 @@
       tH.value = prefs.h;
       tM.value = prefs.m;
       tS.value = prefs.s;
-      applyBgColor();
+      applyBgColors();
       readoutCard.classList.toggle("hidden", !showReadout.checked);
     }
 
@@ -809,6 +836,7 @@
           phrasePos: phrasePos.value,
           phraseColor: phraseColor.value,
           phraseSize: phraseSize.value,
+          outerBgCol: outerBgCol.value,
           bgCol: bgCol.value,
           hCol: hCol.value,
           mCol: mCol.value,
@@ -855,16 +883,16 @@
       paintStatic();
     });
 
-    [bgCol, hCol, mCol, sCol, dimInput, numFont, sndChoice, showReadout].forEach((el) => {
+    [outerBgCol, bgCol, hCol, mCol, sCol, dimInput, numFont, sndChoice, showReadout].forEach((el) => {
       el.addEventListener("input", () => {
         saveState();
-        if (el === bgCol) applyBgColor();
+        if (el === outerBgCol || el === bgCol) applyBgColors();
         if (el === bgCol || el === dimInput || el === numFont) paintStatic();
         if (el === showReadout) readoutCard.classList.toggle("hidden", !showReadout.checked);
       });
       el.addEventListener("change", () => {
         saveState();
-        if (el === bgCol) applyBgColor();
+        if (el === outerBgCol || el === bgCol) applyBgColors();
         if (el === bgCol || el === dimInput || el === numFont) paintStatic();
         if (el === showReadout) readoutCard.classList.toggle("hidden", !showReadout.checked);
       });
