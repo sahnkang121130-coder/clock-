@@ -8,10 +8,10 @@
   <title>fromis_9 Clock</title>
   <style>
     :root {
-      --bg: #110d14;
+      --bg-base: #191120;
       --bg-glow: radial-gradient(circle at 50% 20%, rgba(255, 118, 158, 0.16), transparent 60%),
                  radial-gradient(circle at 80% 80%, rgba(255, 179, 128, 0.12), transparent 55%),
-                 #110d14;
+                 var(--bg-base);
       --card: rgba(31, 22, 34, 0.88);
       --card-2: #342338;
       --line: rgba(255, 194, 214, 0.18);
@@ -413,10 +413,11 @@
       <hr style="border:none;border-top:1px solid var(--line);" />
 
       <div class="d-row">
-        <span>배경 사진</span>
+        <span>배경색 / 배경 사진</span>
         <div class="d-actions">
+          <input type="color" id="bgCol" value="#191120" title="배경색" />
           <label class="pill">
-            선택
+            사진
             <input type="file" id="bgInput" accept="image/*" />
           </label>
           <button class="pill" id="bgClearBtn">기본</button>
@@ -521,6 +522,7 @@
       phrasePos: "bottom",
       phraseColor: "#ffb4cb",
       phraseSize: "15",
+      bgCol: "#191120",
       hCol: "#ff7fa6",
       mCol: "#ffb58a",
       sCol: "#ff5c8a",
@@ -585,6 +587,7 @@
     const phraseSize = document.getElementById("phraseSize");
     const phraseBanner = document.getElementById("phraseBanner");
 
+    const bgCol = document.getElementById("bgCol");
     const bgInput = document.getElementById("bgInput");
     const bgClearBtn = document.getElementById("bgClearBtn");
     const dimInput = document.getElementById("dimInput");
@@ -611,6 +614,19 @@
     const alarmOff = document.getElementById("alarmOff");
     const quickChips = document.getElementById("quickChips");
     const hmsBox = document.getElementById("hmsBox");
+
+    function applyBgColor() {
+      document.documentElement.style.setProperty("--bg-base", bgCol.value);
+    }
+
+    function shadeHex(hex, percent) {
+      const clean = (hex || "#191120").replace("#", "");
+      const num = parseInt(clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean, 16);
+      const r = Math.min(255, Math.max(0, ((num >> 16) & 255) + percent));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 255) + percent));
+      const b = Math.min(255, Math.max(0, (num & 255) + percent));
+      return `rgb(${r}, ${g}, ${b})`;
+    }
 
     function getFont() {
       if (numFont.value === "sans") return "700 38px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -694,9 +710,9 @@
         sctx.fillRect(0, 0, staticCanvas.width, staticCanvas.height);
       } else {
         const grad = sctx.createRadialGradient(cx, cy - 70, 20, cx, cy, outerR);
-        grad.addColorStop(0, "#29182e");
-        grad.addColorStop(0.65, "#191120");
-        grad.addColorStop(1, "#100b14");
+        grad.addColorStop(0, shadeHex(bgCol.value, 22));
+        grad.addColorStop(0.65, bgCol.value);
+        grad.addColorStop(1, shadeHex(bgCol.value, -16));
         sctx.fillStyle = grad;
         sctx.fillRect(0, 0, staticCanvas.width, staticCanvas.height);
       }
@@ -757,6 +773,7 @@
       phrasePos.value = prefs.phrasePos;
       phraseColor.value = prefs.phraseColor;
       phraseSize.value = prefs.phraseSize;
+      bgCol.value = prefs.bgCol;
       hCol.value = prefs.hCol;
       mCol.value = prefs.mCol;
       sCol.value = prefs.sCol;
@@ -767,6 +784,7 @@
       tH.value = prefs.h;
       tM.value = prefs.m;
       tS.value = prefs.s;
+      applyBgColor();
       readoutCard.classList.toggle("hidden", !showReadout.checked);
     }
 
@@ -791,6 +809,7 @@
           phrasePos: phrasePos.value,
           phraseColor: phraseColor.value,
           phraseSize: phraseSize.value,
+          bgCol: bgCol.value,
           hCol: hCol.value,
           mCol: mCol.value,
           sCol: sCol.value,
@@ -836,15 +855,17 @@
       paintStatic();
     });
 
-    [hCol, mCol, sCol, dimInput, numFont, sndChoice, showReadout].forEach((el) => {
+    [bgCol, hCol, mCol, sCol, dimInput, numFont, sndChoice, showReadout].forEach((el) => {
       el.addEventListener("input", () => {
         saveState();
-        if (el === dimInput || el === numFont) paintStatic();
+        if (el === bgCol) applyBgColor();
+        if (el === bgCol || el === dimInput || el === numFont) paintStatic();
         if (el === showReadout) readoutCard.classList.toggle("hidden", !showReadout.checked);
       });
       el.addEventListener("change", () => {
         saveState();
-        if (el === dimInput || el === numFont) paintStatic();
+        if (el === bgCol) applyBgColor();
+        if (el === bgCol || el === dimInput || el === numFont) paintStatic();
         if (el === showReadout) readoutCard.classList.toggle("hidden", !showReadout.checked);
       });
     });
