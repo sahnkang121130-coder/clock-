@@ -48,32 +48,34 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px 14px;
+      padding: 10px 14px 12px;
+      gap: 8px;
       position: relative;
     }
 
     .top {
       width: 100%;
-      max-width: 520px;
+      max-width: 680px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       z-index: 20;
       transition: opacity 0.2s ease;
+      flex-shrink: 0;
     }
 
     .brand-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 13px;
       padding: 7px 10px;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       color: var(--accent-2);
       white-space: nowrap;
     }
@@ -81,23 +83,24 @@
     .seg {
       flex: 1;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 15px;
       padding: 3px;
-      gap: 3px;
+      gap: 2px;
     }
 
     .seg-btn {
       border: none;
       background: transparent;
       color: var(--sub);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 7px 6px;
+      padding: 7px 4px;
       border-radius: 11px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .seg-btn.active {
@@ -107,9 +110,9 @@
     }
 
     .tool-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 13px;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--card);
       color: var(--text);
@@ -127,11 +130,11 @@
 
     .drawer {
       position: fixed;
-      top: 58px;
+      top: 56px;
       left: 50%;
       transform: translateX(-50%);
       width: min(92vw, 410px);
-      max-height: 82vh;
+      max-height: 78vh;
       overflow-y: auto;
       background: #1b121e;
       border: 1px solid var(--line);
@@ -232,6 +235,18 @@
     input[type="color"] { width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; }
     input[type="range"] { width: 100px; accent-color: var(--accent); }
 
+    .stage-group {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .center-area {
       flex: 1;
       width: 100%;
@@ -239,17 +254,18 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       min-height: 0;
     }
 
     .ring-stage {
-      width: min(88vw, 66vh, 520px);
-      height: min(88vw, 66vh, 520px);
+      width: min(82vw, 56vh, 480px);
+      height: min(82vw, 56vh, 480px);
       border-radius: 50%;
       cursor: pointer;
       position: relative;
       box-shadow: 0 0 42px rgba(255, 127, 166, 0.14);
+      flex-shrink: 0;
     }
 
     canvas {
@@ -260,28 +276,29 @@
     }
 
     .phrase-banner {
-      max-width: min(90vw, 480px);
+      max-width: min(92vw, 480px);
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 7px 16px;
+      padding: 6px 14px;
       font-weight: 700;
       text-align: center;
       white-space: pre-line;
       overflow-wrap: anywhere;
       word-break: keep-all;
-      line-height: 1.35;
+      line-height: 1.32;
     }
 
     .readout-card {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 6px 16px;
+      padding: 5px 14px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
 
     .mode-tag {
@@ -293,22 +310,23 @@
     }
 
     .time-readout {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       font-family: "SF Mono", Menlo, monospace;
     }
 
     .bottom-card {
       width: 100%;
-      max-width: 520px;
-      min-height: 76px;
+      max-width: 560px;
+      min-height: 44px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: center;
       gap: 6px;
       z-index: 20;
       transition: opacity 0.2s ease;
+      flex-shrink: 0;
     }
 
     .quick-chips {
@@ -341,13 +359,13 @@
       color: var(--sub);
     }
 
-    .hms-box input {
-      width: 42px;
+    .hms-box input, .alarm-time-input {
+      width: 44px;
       background: #110b13;
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 7px;
-      padding: 3px 2px;
+      padding: 4px 3px;
       font-size: 13px;
       font-weight: 700;
       text-align: center;
@@ -355,20 +373,106 @@
       -webkit-user-select: text;
     }
 
+    .alarm-label-input {
+      flex: 1;
+      min-width: 90px;
+      background: #110b13;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .alarm-panel-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .alarm-create-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .alarm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .alarm-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(17, 11, 20, 0.65);
+      border: 1px solid rgba(255, 194, 214, 0.12);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .alarm-item-time {
+      font-family: "SF Mono", Menlo, monospace;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .alarm-item-meta {
+      color: var(--sub);
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mini-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn.on {
+      background: rgba(94, 234, 212, 0.22);
+      color: var(--ok);
+      border-color: rgba(94, 234, 212, 0.45);
+    }
+
     .ctl-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     .ctl-btn {
       border: none;
       border-radius: 12px;
-      padding: 8px 20px;
-      font-size: 13px;
+      padding: 7px 16px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      min-width: 96px;
+      min-width: 82px;
     }
 
     .ctl-btn.run { background: var(--ok); color: #052824; }
@@ -384,6 +488,98 @@
       border-radius: 999px;
       padding: 3px 10px;
     }
+
+    .ringing-banner {
+      background: rgba(251, 113, 133, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #ffe4e9;
+      border-radius: 12px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 가로모드(휴대폰·iPad landscape) 최적화 */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .wrap {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+
+      .top {
+        max-width: 100%;
+      }
+
+      .stage-group {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        max-width: 100%;
+      }
+
+      .center-area {
+        flex: 0 0 auto;
+        width: auto;
+        gap: 4px;
+      }
+
+      .ring-stage {
+        width: min(64vh, 270px);
+        height: min(64vh, 270px);
+      }
+
+      .phrase-banner {
+        max-width: 280px;
+        padding: 4px 10px;
+      }
+
+      .readout-card {
+        padding: 4px 12px;
+      }
+
+      .time-readout {
+        font-size: 15px;
+      }
+
+      .bottom-card {
+        flex: 1;
+        max-width: 420px;
+        min-height: 0;
+        max-height: 78vh;
+        overflow-y: auto;
+        justify-content: center;
+      }
+
+      .alarm-panel-box {
+        max-height: 170px;
+      }
+    }
+
+    @media (orientation: landscape) and (min-height: 541px) {
+      .stage-group {
+        flex-direction: row;
+        gap: 24px;
+      }
+
+      .center-area {
+        flex: 0 0 auto;
+        width: auto;
+      }
+
+      .ring-stage {
+        width: min(56vh, 420px);
+        height: min(56vh, 420px);
+      }
+
+      .bottom-card {
+        flex: 1;
+        max-width: 400px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -394,6 +590,7 @@
         <button class="seg-btn active" data-tab="clock">시계</button>
         <button class="seg-btn" data-tab="stopwatch">스톱워치</button>
         <button class="seg-btn" data-tab="timer">타이머</button>
+        <button class="seg-btn" data-tab="alarm">알람</button>
       </div>
       <button class="tool-btn" id="drawerBtn" title="스타일 및 알람">🎨</button>
       <button class="tool-btn" id="hideBtn" title="UI 숨기기">👁️</button>
@@ -488,48 +685,66 @@
       <button class="reset-all-btn" id="resetAllBtn">↺ 설정 초기화</button>
     </section>
 
-    <main class="center-area">
-      <div class="ring-stage" id="ringStage" title="더블 탭해서 UI 숨기기">
-        <canvas id="ringCanvas" width="640" height="640"></canvas>
-      </div>
-
-      <div class="phrase-banner hidden" id="phraseBanner"></div>
-
-      <div class="readout-card" id="readoutCard">
-        <span class="mode-tag" id="modeTag">CLOCK</span>
-        <span class="time-readout" id="timeReadout">00:00:00</span>
-      </div>
-    </main>
-
-    <footer class="bottom-card" id="bottomBar">
-      <div id="swPanel" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-        <div class="lap-pill hidden" id="lapPill"></div>
-        <div class="ctl-row">
-          <button class="ctl-btn ghost" id="swReset">초기화</button>
-          <button class="ctl-btn run" id="swStart">시작</button>
+    <div class="stage-group">
+      <main class="center-area">
+        <div class="ring-stage" id="ringStage" title="더블 탭해서 UI 숨기기">
+          <canvas id="ringCanvas" width="640" height="640"></canvas>
         </div>
-      </div>
 
-      <div id="tmPanel" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-        <div class="quick-chips" id="quickChips">
-          <button class="q-chip" data-s="60">+1분</button>
-          <button class="q-chip" data-s="300">+5분</button>
-          <button class="q-chip" data-s="600">+10분</button>
-          <button class="q-chip" data-s="1800">+30분</button>
-          <button class="q-chip" data-s="3600">+1시간</button>
+        <div class="phrase-banner hidden" id="phraseBanner"></div>
+
+        <div class="readout-card" id="readoutCard">
+          <span class="mode-tag" id="modeTag">CLOCK</span>
+          <span class="time-readout" id="timeReadout">00:00:00</span>
         </div>
-        <div class="hms-box" id="hmsBox">
-          <input type="number" id="tH" min="0" max="23" value="0" /><span>시</span>
-          <input type="number" id="tM" min="0" max="59" value="5" /><span>분</span>
-          <input type="number" id="tS" min="0" max="59" value="0" /><span>초</span>
+      </main>
+
+      <footer class="bottom-card" id="bottomBar">
+        <div class="ringing-banner hidden" id="ringingBanner">
+          <span id="ringingText">🔔 알람 울리는 중</span>
+          <button class="mini-btn" id="snoozeBtn">+1분</button>
+          <button class="ctl-btn ring" id="alertStopBtn" style="padding:5px 12px;min-width:0;">끄기</button>
         </div>
-        <div class="ctl-row">
-          <button class="ctl-btn ghost" id="tmReset">초기화</button>
-          <button class="ctl-btn run" id="tmStart">시작</button>
-          <button class="ctl-btn ring hidden" id="alarmOff">🔔 알람 끄기</button>
+
+        <div id="swPanel" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="lap-pill hidden" id="lapPill"></div>
+          <div class="ctl-row">
+            <button class="ctl-btn ghost" id="swReset">초기화</button>
+            <button class="ctl-btn run" id="swStart">시작</button>
+          </div>
         </div>
-      </div>
-    </footer>
+
+        <div id="tmPanel" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="quick-chips" id="quickChips">
+            <button class="q-chip" data-s="60">+1분</button>
+            <button class="q-chip" data-s="300">+5분</button>
+            <button class="q-chip" data-s="600">+10분</button>
+            <button class="q-chip" data-s="1800">+30분</button>
+            <button class="q-chip" data-s="3600">+1시간</button>
+          </div>
+          <div class="hms-box" id="hmsBox">
+            <input type="number" id="tH" min="0" max="23" value="0" /><span>시</span>
+            <input type="number" id="tM" min="0" max="59" value="5" /><span>분</span>
+            <input type="number" id="tS" min="0" max="59" value="0" /><span>초</span>
+          </div>
+          <div class="ctl-row">
+            <button class="ctl-btn ghost" id="tmReset">초기화</button>
+            <button class="ctl-btn run" id="tmStart">시작</button>
+          </div>
+        </div>
+
+        <div id="alPanel" class="alarm-panel-box hidden">
+          <div class="alarm-create-row">
+            <input type="number" class="alarm-time-input" id="alH" min="0" max="23" value="7" />
+            <span style="font-size:12px;color:var(--sub);">:</span>
+            <input type="number" class="alarm-time-input" id="alM" min="0" max="59" value="30" />
+            <input type="text" class="alarm-label-input" id="alLabel" maxlength="20" placeholder="알람 메모 (예: 기상)" />
+            <button class="mini-btn on" id="alAddBtn">+ 추가</button>
+          </div>
+          <div class="alarm-list" id="alarmList"></div>
+        </div>
+      </footer>
+    </div>
   </div>
 
   <script>
@@ -549,7 +764,10 @@
       snd: "chime",
       h: "0",
       m: "5",
-      s: "0"
+      s: "0",
+      alarms: [
+        { id: 1, h: 7, m: 30, label: "morning", enabled: false }
+      ]
     });
 
     const canvas = document.getElementById("ringCanvas");
@@ -576,7 +794,12 @@
     let tmFull = 5 * 60 * 1000;
     let tmLeft = tmFull;
 
+    let alarms = [];
+    let lastTriggeredMinuteKey = "";
+
     let isAlarm = false;
+    let alertSource = "timer"; // "timer" | "alarm"
+    let snoozeTargetMs = null;
     let alarmLoop = null;
     let actx = null;
     let userAudioUrl = null;
@@ -593,9 +816,15 @@
     const segBtns = document.querySelectorAll(".seg-btn");
     const swPanel = document.getElementById("swPanel");
     const tmPanel = document.getElementById("tmPanel");
+    const alPanel = document.getElementById("alPanel");
     const readoutCard = document.getElementById("readoutCard");
     const modeTag = document.getElementById("modeTag");
     const timeReadout = document.getElementById("timeReadout");
+
+    const ringingBanner = document.getElementById("ringingBanner");
+    const ringingText = document.getElementById("ringingText");
+    const snoozeBtn = document.getElementById("snoozeBtn");
+    const alertStopBtn = document.getElementById("alertStopBtn");
 
     const phraseInput = document.getElementById("phraseInput");
     const phraseClearBtn = document.getElementById("phraseClearBtn");
@@ -631,9 +860,14 @@
     const tS = document.getElementById("tS");
     const tmStart = document.getElementById("tmStart");
     const tmReset = document.getElementById("tmReset");
-    const alarmOff = document.getElementById("alarmOff");
     const quickChips = document.getElementById("quickChips");
     const hmsBox = document.getElementById("hmsBox");
+
+    const alH = document.getElementById("alH");
+    const alM = document.getElementById("alM");
+    const alLabel = document.getElementById("alLabel");
+    const alAddBtn = document.getElementById("alAddBtn");
+    const alarmList = document.getElementById("alarmList");
 
     function applyBgColors() {
       document.documentElement.style.setProperty("--outer-bg", outerBgCol.value);
@@ -811,7 +1045,9 @@
       tH.value = prefs.h;
       tM.value = prefs.m;
       tS.value = prefs.s;
+      alarms = Array.isArray(prefs.alarms) ? prefs.alarms.slice(0, 12) : DEFAULT_PREFS.alarms.map((a) => ({ ...a }));
       applyBgColors();
+      renderAlarms();
       readoutCard.classList.toggle("hidden", !showReadout.checked);
     }
 
@@ -847,7 +1083,8 @@
           snd: sndChoice.value === "custom" ? "chime" : sndChoice.value,
           h: tH.value,
           m: tM.value,
-          s: tS.value
+          s: tS.value,
+          alarms
         }));
       } catch (_) {}
     }
@@ -857,6 +1094,86 @@
       photo = null;
       bgInput.value = "";
     }
+
+    function z2(n) { return String(n).padStart(2, "0"); }
+
+    function renderAlarms() {
+      alarmList.innerHTML = "";
+      if (!alarms.length) {
+        const empty = document.createElement("div");
+        empty.className = "alarm-item-meta";
+        empty.textContent = "등록된 알람이 없습니다. 위에서 시각을 추가해 보세요.";
+        alarmList.appendChild(empty);
+        return;
+      }
+
+      alarms.forEach((al) => {
+        const row = document.createElement("div");
+        row.className = "alarm-item";
+
+        const left = document.createElement("div");
+        left.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
+
+        const tEl = document.createElement("span");
+        tEl.className = "alarm-item-time";
+        tEl.textContent = `${z2(al.h)}:${z2(al.m)}`;
+
+        const lEl = document.createElement("span");
+        lEl.className = "alarm-item-meta";
+        lEl.textContent = al.label || "알람";
+
+        left.appendChild(tEl);
+        left.appendChild(lEl);
+
+        const right = document.createElement("div");
+        right.style.cssText = "display:flex;align-items:center;gap:4px;flex-shrink:0;";
+
+        const tog = document.createElement("button");
+        tog.type = "button";
+        tog.className = `mini-btn ${al.enabled ? "on" : ""}`;
+        tog.textContent = al.enabled ? "켜짐" : "꺼짐";
+        tog.addEventListener("click", () => {
+          al.enabled = !al.enabled;
+          saveState();
+          renderAlarms();
+        });
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "mini-btn";
+        del.textContent = "삭제";
+        del.addEventListener("click", () => {
+          alarms = alarms.filter((x) => x.id !== al.id);
+          saveState();
+          renderAlarms();
+        });
+
+        right.appendChild(tog);
+        right.appendChild(del);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        alarmList.appendChild(row);
+      });
+    }
+
+    alAddBtn.addEventListener("click", () => {
+      const h = Math.max(0, Math.min(23, parseInt(alH.value, 10) || 0));
+      const m = Math.max(0, Math.min(59, parseInt(alM.value, 10) || 0));
+      const label = alLabel.value.trim();
+      alH.value = h;
+      alM.value = m;
+      alarms.push({
+        id: Date.now(),
+        h,
+        m,
+        label,
+        enabled: true
+      });
+      alLabel.value = "";
+      saveState();
+      renderAlarms();
+    });
 
     loadState();
     syncTimer();
@@ -919,13 +1236,17 @@
 
     resetAllBtn.addEventListener("click", () => {
       stopAlert();
+      snoozeTargetMs = null;
       tmOn = false;
       tmStart.textContent = "시작";
       tmStart.className = "ctl-btn run";
       quickChips.style.opacity = "1";
       hmsBox.style.opacity = "1";
       clearPhoto();
-      applyPrefs(DEFAULT_PREFS);
+      applyPrefs({
+        ...DEFAULT_PREFS,
+        alarms: DEFAULT_PREFS.alarms.map((a) => ({ ...a }))
+      });
       syncTimer();
       updatePhraseBanner();
       paintStatic();
@@ -982,11 +1303,12 @@
       }
     });
 
-    function startAlert() {
-      stopAlert();
+    function startAlert(source = "timer", message = "🔔 알람 울리는 중") {
+      stopAlert(false);
       isAlarm = true;
-      alarmOff.classList.remove("hidden");
-      tmStart.classList.add("hidden");
+      alertSource = source;
+      ringingText.textContent = message;
+      ringingBanner.classList.remove("hidden");
       if (sndChoice.value === "custom" && userAudio) {
         userAudio.currentTime = 0;
         userAudio.loop = true;
@@ -1000,10 +1322,10 @@
       }
     }
 
-    function stopAlert() {
+    function stopAlert(resetTimerIfNeeded = true) {
+      const wasTimer = isAlarm && alertSource === "timer";
       isAlarm = false;
-      alarmOff.classList.add("hidden");
-      tmStart.classList.remove("hidden");
+      ringingBanner.classList.add("hidden");
       if (alarmLoop) {
         clearInterval(alarmLoop);
         alarmLoop = null;
@@ -1012,11 +1334,19 @@
         userAudio.pause();
         userAudio.currentTime = 0;
       }
+      if (wasTimer && resetTimerIfNeeded) {
+        syncTimer();
+      }
     }
 
-    alarmOff.addEventListener("click", () => {
-      stopAlert();
-      syncTimer();
+    alertStopBtn.addEventListener("click", () => {
+      snoozeTargetMs = null;
+      stopAlert(true);
+    });
+
+    snoozeBtn.addEventListener("click", () => {
+      stopAlert(false);
+      snoozeTargetMs = Date.now() + 60 * 1000;
     });
 
     function toggleHide(next) {
@@ -1041,7 +1371,10 @@
         drawer.classList.add("hidden");
         swPanel.classList.toggle("hidden", tab !== "stopwatch");
         tmPanel.classList.toggle("hidden", tab !== "timer");
-        modeTag.textContent = tab === "clock" ? "CLOCK" : tab === "stopwatch" ? "STOPWATCH" : "TIMER";
+        alPanel.classList.toggle("hidden", tab !== "alarm");
+        modeTag.textContent = tab === "clock" ? "CLOCK"
+          : tab === "stopwatch" ? "STOPWATCH"
+          : tab === "timer" ? "TIMER" : "ALARM";
       });
     });
 
@@ -1095,7 +1428,7 @@
     document.querySelectorAll(".q-chip").forEach((c) => {
       c.addEventListener("click", () => {
         if (tmOn) return;
-        stopAlert();
+        stopAlert(false);
         const add = parseInt(c.dataset.s, 10);
         const cur = (parseInt(tH.value, 10) || 0) * 3600 +
           (parseInt(tM.value, 10) || 0) * 60 +
@@ -1109,7 +1442,7 @@
     });
 
     tmStart.addEventListener("click", () => {
-      stopAlert();
+      stopAlert(false);
       if (tmOn) {
         tmOn = false;
         tmStart.textContent = "재개";
@@ -1129,7 +1462,7 @@
     });
 
     tmReset.addEventListener("click", () => {
-      stopAlert();
+      stopAlert(false);
       tmOn = false;
       tmStart.textContent = "시작";
       tmStart.className = "ctl-btn run";
@@ -1138,7 +1471,27 @@
       syncTimer();
     });
 
-    function z2(n) { return String(n).padStart(2, "0"); }
+    function checkScheduledAlarms(nowDate) {
+      if (snoozeTargetMs && Date.now() >= snoozeTargetMs) {
+        snoozeTargetMs = null;
+        startAlert("alarm", "🔔 미룬 알람 울리는 중");
+        return;
+      }
+
+      if (isAlarm) return;
+
+      const curH = nowDate.getHours();
+      const curM = nowDate.getMinutes();
+      const minuteKey = `${nowDate.getFullYear()}-${nowDate.getMonth() + 1}-${nowDate.getDate()}-${curH}:${curM}`;
+      if (minuteKey === lastTriggeredMinuteKey) return;
+
+      const matched = alarms.find((a) => a.enabled && a.h === curH && a.m === curM);
+      if (matched) {
+        lastTriggeredMinuteKey = minuteKey;
+        const msg = matched.label ? `🔔 ${z2(matched.h)}:${z2(matched.m)} · ${matched.label}` : `🔔 ${z2(matched.h)}:${z2(matched.m)} 알람`;
+        startAlert("alarm", msg);
+      }
+    }
 
     function fmtTime(ms, centi = false) {
       const sec = Math.max(0, ms / 1000);
@@ -1182,6 +1535,9 @@
       const dt = now - prevNow;
       prevNow = now;
 
+      const realNow = new Date();
+      checkScheduledAlarms(realNow);
+
       if (swOn) swElapsed += dt;
       if (tmOn) {
         tmLeft -= dt;
@@ -1192,7 +1548,7 @@
           tmStart.className = "ctl-btn run";
           quickChips.style.opacity = "1";
           hmsBox.style.opacity = "1";
-          startAlert();
+          startAlert("timer", "🔔 타이머 종료");
         }
       }
 
@@ -1212,16 +1568,15 @@
         ctx.stroke();
       }
 
-      if (tab === "clock") {
-        const d = new Date();
-        const s = d.getSeconds() + d.getMilliseconds() / 1000;
-        const m = d.getMinutes() + s / 60;
-        const h = (d.getHours() % 12) + m / 60;
+      if (tab === "clock" || tab === "alarm") {
+        const s = realNow.getSeconds() + realNow.getMilliseconds() / 1000;
+        const m = realNow.getMinutes() + s / 60;
+        const h = (realNow.getHours() % 12) + m / 60;
         drawProgressArc(s / 60, sCol.value);
         drawPointer(h, 12, 132, 9.5, hCol.value, 20);
         drawPointer(m, 60, 200, 7, mCol.value, 24);
         drawPointer(s, 60, 228, 3.5, sCol.value, 36);
-        timeReadout.textContent = `${z2(d.getHours())}:${z2(d.getMinutes())}:${z2(d.getSeconds())}`;
+        timeReadout.textContent = `${z2(realNow.getHours())}:${z2(realNow.getMinutes())}:${z2(realNow.getSeconds())}`;
       } else if (tab === "stopwatch") {
         const tot = swElapsed / 1000;
         const s = tot % 60;
