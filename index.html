@@ -254,33 +254,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       min-height: 0;
-    }
-
-    /* 세로모드 시계 크기 대폭 확대 */
-    .ring-stage {
-      width: min(92vw, 64vh, 560px);
-      height: min(92vw, 64vh, 560px);
-      border-radius: 50%;
-      cursor: pointer;
-      position: relative;
-      box-shadow: 0 0 46px rgba(255, 127, 166, 0.16);
-      flex-shrink: 0;
-    }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      display: block;
-    }
-
-    .info-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
     }
 
     .phrase-banner {
@@ -295,6 +270,24 @@
       overflow-wrap: anywhere;
       word-break: keep-all;
       line-height: 1.32;
+      flex-shrink: 0;
+    }
+
+    .ring-stage {
+      width: min(92vw, 60vh, 540px);
+      height: min(92vw, 60vh, 540px);
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 0 46px rgba(255, 127, 166, 0.16);
+      flex-shrink: 0;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
     }
 
     .readout-card {
@@ -395,7 +388,7 @@
 
     .alarm-panel-box {
       width: 100%;
-      max-width: 420px;
+      max-width: 460px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -403,7 +396,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 140px;
+      max-height: 168px;
       overflow-y: auto;
     }
 
@@ -412,6 +405,38 @@
       align-items: center;
       gap: 5px;
       flex-wrap: wrap;
+    }
+
+    .alarm-opts-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .day-pills {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .day-pill {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      color: var(--sub);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-pill.on {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #240c16;
+      border-color: transparent;
     }
 
     .alarm-list {
@@ -428,7 +453,7 @@
       background: rgba(17, 11, 20, 0.65);
       border: 1px solid rgba(255, 194, 214, 0.12);
       border-radius: 10px;
-      padding: 5px 8px;
+      padding: 6px 8px;
       font-size: 12px;
     }
 
@@ -497,19 +522,20 @@
     }
 
     .ringing-banner {
-      background: rgba(251, 113, 133, 0.22);
-      border: 1px solid rgba(251, 113, 133, 0.55);
+      background: rgba(251, 113, 133, 0.24);
+      border: 1px solid rgba(251, 113, 133, 0.58);
       color: #ffe4e9;
       border-radius: 12px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
-    /* 하단 사용법 한 줄 가이드 */
     .usage-hint {
       font-size: 11px;
       color: var(--sub);
@@ -524,7 +550,7 @@
       flex-shrink: 0;
     }
 
-    /* 가로모드: 시계는 정중앙에 큼직하게 고정, 정보 카드는 왼쪽 옆으로 배치해 겹침 방지 */
+    /* 가로모드: 시계는 정중앙 고정, 문구는 위쪽·시간은 아래쪽 배치 */
     @media (orientation: landscape) {
       .wrap {
         padding: 6px 14px 6px;
@@ -541,37 +567,29 @@
         margin: auto;
         width: 100%;
         height: 100%;
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
         pointer-events: none;
+        gap: 4px;
         z-index: 5;
       }
 
       .ring-stage {
-        width: min(72vh, 420px);
-        height: min(72vh, 420px);
-        pointer-events: auto;
-      }
-
-      .info-stack {
-        position: absolute;
-        left: 16px;
-        top: 50%;
-        transform: translateY(-50%);
-        align-items: flex-start;
-        max-width: calc(50vw - min(36vh, 210px) - 24px);
+        width: min(64vh, 380px);
+        height: min(64vh, 380px);
         pointer-events: auto;
       }
 
       .phrase-banner {
-        text-align: left;
-        padding: 5px 10px;
+        padding: 3px 10px;
         font-size: 12px !important;
+        pointer-events: auto;
       }
 
       .readout-card {
-        padding: 4px 10px;
+        padding: 3px 12px;
+        pointer-events: auto;
       }
 
       .time-readout {
@@ -580,13 +598,13 @@
 
       .bottom-card {
         position: fixed;
-        right: 16px;
+        right: 14px;
         top: 50%;
         transform: translateY(-50%);
         left: auto;
         bottom: auto;
         width: auto;
-        max-width: calc(50vw - min(36vh, 210px) - 24px);
+        max-width: calc(50vw - min(32vh, 190px) - 22px);
         min-height: 0;
         pointer-events: none;
         z-index: 25;
@@ -629,7 +647,8 @@
         <span>문구 위치 / 색 / 크기</span>
         <div class="d-actions">
           <select id="phrasePos">
-            <option value="bottom">시계 아래 카드</option>
+            <option value="top">시계 위쪽</option>
+            <option value="bottom">시계 아래쪽</option>
             <option value="dial-top">다이얼 위쪽</option>
             <option value="dial-bottom">다이얼 아래쪽</option>
           </select>
@@ -707,24 +726,22 @@
 
     <div class="stage-group">
       <main class="center-area">
+        <div class="phrase-banner hidden" id="phraseBanner"></div>
+
         <div class="ring-stage" id="ringStage" title="더블 탭해서 UI 숨기기">
           <canvas id="ringCanvas" width="640" height="640"></canvas>
         </div>
 
-        <div class="info-stack">
-          <div class="phrase-banner hidden" id="phraseBanner"></div>
-
-          <div class="readout-card" id="readoutCard">
-            <span class="mode-tag" id="modeTag">CLOCK</span>
-            <span class="time-readout" id="timeReadout">00:00:00</span>
-          </div>
+        <div class="readout-card" id="readoutCard">
+          <span class="mode-tag" id="modeTag">CLOCK</span>
+          <span class="time-readout" id="timeReadout">00:00:00</span>
         </div>
       </main>
 
       <footer class="bottom-card" id="bottomBar">
         <div class="ringing-banner hidden" id="ringingBanner">
           <span id="ringingText">🔔 알람 울리는 중</span>
-          <button class="mini-btn" id="snoozeBtn">+1분</button>
+          <button class="mini-btn" id="snoozeBtn">다시 알림</button>
           <button class="ctl-btn ring" id="alertStopBtn" style="padding:5px 12px;min-width:0;">끄기</button>
         </div>
 
@@ -760,8 +777,23 @@
             <input type="number" class="alarm-time-input" id="alH" min="0" max="23" value="7" />
             <span style="font-size:12px;color:var(--sub);">:</span>
             <input type="number" class="alarm-time-input" id="alM" min="0" max="59" value="30" />
-            <input type="text" class="alarm-label-input" id="alLabel" maxlength="20" placeholder="알람 메모 (예: 기상)" />
+            <input type="text" class="alarm-label-input" id="alLabel" maxlength="20" placeholder="알람 이름 (예: 기상)" />
             <button class="mini-btn on" id="alAddBtn">+ 추가</button>
+          </div>
+          <div class="alarm-opts-row">
+            <div class="day-pills" id="dayPills">
+              <button type="button" class="day-pill" data-d="0">일</button>
+              <button type="button" class="day-pill" data-d="1">월</button>
+              <button type="button" class="day-pill" data-d="2">화</button>
+              <button type="button" class="day-pill" data-d="3">수</button>
+              <button type="button" class="day-pill" data-d="4">목</button>
+              <button type="button" class="day-pill" data-d="5">금</button>
+              <button type="button" class="day-pill" data-d="6">토</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--sub);cursor:pointer;">
+              <input type="checkbox" id="alSnooze" checked style="accent-color:#ff7fa6;" />
+              다시 알림(9분)
+            </label>
           </div>
           <div class="alarm-list" id="alarmList"></div>
         </div>
@@ -769,14 +801,16 @@
     </div>
 
     <div class="usage-hint" id="usageHint">
-      💡 시계 더블탭·👁️ 버튼으로 화면 깔끔하게 숨기기 · 🎨 버튼으로 문구/배경/바늘 꾸미기
+      💡 무음 해제·볼륨 확인 권장 · 더블탭/👁️ UI 숨김 · 🎨 꾸미기
     </div>
   </div>
 
   <script>
+    const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+
     const DEFAULT_PREFS = Object.freeze({
       phrase: "fromis_9 · ALWAYS WITH YOU",
-      phrasePos: "bottom",
+      phrasePos: "top",
       phraseColor: "#ffb4cb",
       phraseSize: "15",
       outerBgCol: "#110d14",
@@ -792,15 +826,15 @@
       m: "5",
       s: "0",
       alarms: [
-        { id: 1, h: 7, m: 30, label: "morning", enabled: false }
+        { id: 1, h: 7, m: 30, label: "알람", days: [], snooze: true, enabled: false }
       ]
     });
 
     const USAGE_GUIDES = {
-      clock: "💡 시계 더블탭·👁️ 버튼으로 버튼 숨기기 · 🎨 버튼으로 문구·배경·바늘 꾸미기",
-      stopwatch: "💡 [시작]으로 측정, 작동 중 [랩]으로 구간 기록, 정지 후 [초기화]로 00:00 리셋",
-      timer: "💡 [+1분~+1시간] 버튼이나 시·분·초 입력 후 [시작] · 종료 시 알람이 울려요",
-      alarm: "💡 시각(24시간제)과 메모 입력 후 [+ 추가] · [켜짐/꺼짐]으로 알람 활성화"
+      clock: "💡 웹 알람은 무음 해제·볼륨 확인 권장 · 더블탭/👁️ 숨김 · 🎨 꾸미기",
+      stopwatch: "💡 [시작]으로 측정, 작동 중 [랩]으로 기록, 멈춘 뒤 [초기화]로 리셋",
+      timer: "💡 [+1분~+1시간]이나 시·분·초 입력 후 [시작] · 종료 시 알람 울림",
+      alarm: "💡 시각·이름·요일 선택 후 [+ 추가] · 울릴 때 [다시 알림(9분)]/ [끄기]"
     };
 
     const canvas = document.getElementById("ringCanvas");
@@ -828,11 +862,14 @@
     let tmLeft = tmFull;
 
     let alarms = [];
+    let draftDays = [];
     let lastTriggeredMinuteKey = "";
 
     let isAlarm = false;
     let alertSource = "timer";
+    let activeAlarmObj = null;
     let snoozeTargetMs = null;
+    let snoozeLabel = "";
     let alarmLoop = null;
     let actx = null;
     let userAudioUrl = null;
@@ -900,8 +937,10 @@
     const alH = document.getElementById("alH");
     const alM = document.getElementById("alM");
     const alLabel = document.getElementById("alLabel");
+    const alSnooze = document.getElementById("alSnooze");
     const alAddBtn = document.getElementById("alAddBtn");
     const alarmList = document.getElementById("alarmList");
+    const dayPills = document.querySelectorAll(".day-pill");
 
     function applyBgColors() {
       document.documentElement.style.setProperty("--outer-bg", outerBgCol.value);
@@ -977,9 +1016,10 @@
 
     function updatePhraseBanner() {
       const txt = phraseInput.value.trim();
-      const showBottom = txt.length > 0 && phrasePos.value === "bottom";
-      phraseBanner.classList.toggle("hidden", !showBottom);
-      if (showBottom) {
+      const showOutside = txt.length > 0 && (phrasePos.value === "top" || phrasePos.value === "bottom");
+      phraseBanner.classList.toggle("hidden", !showOutside);
+      if (showOutside) {
+        phraseBanner.style.order = phrasePos.value === "top" ? "-1" : "1";
         const lines = wrapTextByLength(txt, 3);
         phraseBanner.textContent = lines.join("\n");
         phraseBanner.style.color = phraseColor.value;
@@ -1041,7 +1081,7 @@
       }
 
       const txt = phraseInput.value.trim();
-      if (txt && phrasePos.value !== "bottom") {
+      if (txt && (phrasePos.value === "dial-top" || phrasePos.value === "dial-bottom")) {
         const lines = wrapTextByLength(txt, 3);
         const basePx = Math.max(16, Math.min(28, Math.round(Number(phraseSize.value) * (lines.length > 1 ? 1.15 : 1.38))));
         const lineHeight = basePx * 1.25;
@@ -1064,7 +1104,7 @@
 
     function applyPrefs(prefs) {
       phraseInput.value = prefs.phrase;
-      phrasePos.value = prefs.phrasePos;
+      phrasePos.value = prefs.phrasePos || DEFAULT_PREFS.phrasePos;
       phraseColor.value = prefs.phraseColor;
       phraseSize.value = prefs.phraseSize;
       outerBgCol.value = prefs.outerBgCol || DEFAULT_PREFS.outerBgCol;
@@ -1079,7 +1119,13 @@
       tH.value = prefs.h;
       tM.value = prefs.m;
       tS.value = prefs.s;
-      alarms = Array.isArray(prefs.alarms) ? prefs.alarms.slice(0, 12) : DEFAULT_PREFS.alarms.map((a) => ({ ...a }));
+      alarms = Array.isArray(prefs.alarms)
+        ? prefs.alarms.slice(0, 15).map((a) => ({
+            ...a,
+            days: Array.isArray(a.days) ? a.days : [],
+            snooze: a.snooze !== undefined ? Boolean(a.snooze) : true
+          }))
+        : DEFAULT_PREFS.alarms.map((a) => ({ ...a, days: [] }));
       applyBgColors();
       renderAlarms();
       readoutCard.classList.toggle("hidden", !showReadout.checked);
@@ -1131,6 +1177,30 @@
 
     function z2(n) { return String(n).padStart(2, "0"); }
 
+    function formatDaysText(days) {
+      if (!days || !days.length) return "한 번";
+      if (days.length === 7) return "매일";
+      return days.slice().sort((a, b) => a - b).map((d) => DAY_NAMES[d]).join(" ");
+    }
+
+    dayPills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = parseInt(btn.dataset.d, 10);
+        if (draftDays.includes(d)) {
+          draftDays = draftDays.filter((x) => x !== d);
+          btn.classList.remove("on");
+        } else {
+          draftDays.push(d);
+          btn.classList.add("on");
+        }
+      });
+    });
+
+    function resetDraftDays() {
+      draftDays = [];
+      dayPills.forEach((b) => b.classList.remove("on"));
+    }
+
     function renderAlarms() {
       alarmList.innerHTML = "";
       if (!alarms.length) {
@@ -1146,7 +1216,10 @@
         row.className = "alarm-item";
 
         const left = document.createElement("div");
-        left.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
+        left.style.cssText = "display:flex;flex-direction:column;gap:2px;min-width:0;";
+
+        const topLine = document.createElement("div");
+        topLine.style.cssText = "display:flex;align-items:center;gap:6px;min-width:0;";
 
         const tEl = document.createElement("span");
         tEl.className = "alarm-item-time";
@@ -1156,8 +1229,15 @@
         lEl.className = "alarm-item-meta";
         lEl.textContent = al.label || "알람";
 
-        left.appendChild(tEl);
-        left.appendChild(lEl);
+        topLine.appendChild(tEl);
+        topLine.appendChild(lEl);
+
+        const subLine = document.createElement("span");
+        subLine.className = "alarm-item-meta";
+        subLine.textContent = `${formatDaysText(al.days)}${al.snooze ? " · 다시 알림" : ""}`;
+
+        left.appendChild(topLine);
+        left.appendChild(subLine);
 
         const right = document.createElement("div");
         right.style.cssText = "display:flex;align-items:center;gap:4px;flex-shrink:0;";
@@ -1202,9 +1282,12 @@
         h,
         m,
         label,
+        days: draftDays.slice(),
+        snooze: alSnooze.checked,
         enabled: true
       });
       alLabel.value = "";
+      resetDraftDays();
       saveState();
       renderAlarms();
     });
@@ -1271,15 +1354,18 @@
     resetAllBtn.addEventListener("click", () => {
       stopAlert(false);
       snoozeTargetMs = null;
+      activeAlarmObj = null;
       tmOn = false;
       tmStart.textContent = "시작";
       tmStart.className = "ctl-btn run";
       quickChips.style.opacity = "1";
       hmsBox.style.opacity = "1";
       clearPhoto();
+      resetDraftDays();
+      alSnooze.checked = true;
       applyPrefs({
         ...DEFAULT_PREFS,
-        alarms: DEFAULT_PREFS.alarms.map((a) => ({ ...a }))
+        alarms: DEFAULT_PREFS.alarms.map((a) => ({ ...a, days: [] }))
       });
       syncTimer();
       updatePhraseBanner();
@@ -1337,11 +1423,13 @@
       }
     });
 
-    function startAlert(source = "timer", message = "🔔 알람 울리는 중") {
+    function startAlert(source = "timer", message = "🔔 알람 울리는 중", canSnooze = false, alarmRef = null) {
       stopAlert(false);
       isAlarm = true;
       alertSource = source;
+      activeAlarmObj = alarmRef;
       ringingText.textContent = message;
+      snoozeBtn.classList.toggle("hidden", !canSnooze);
       ringingBanner.classList.remove("hidden");
       if (sndChoice.value === "custom" && userAudio) {
         userAudio.currentTime = 0;
@@ -1375,12 +1463,15 @@
 
     alertStopBtn.addEventListener("click", () => {
       snoozeTargetMs = null;
+      activeAlarmObj = null;
       stopAlert(true);
     });
 
     snoozeBtn.addEventListener("click", () => {
+      const minutes = alertSource === "alarm" && activeAlarmObj && activeAlarmObj.snooze ? 9 : 1;
+      snoozeLabel = ringingText.textContent;
       stopAlert(false);
-      snoozeTargetMs = Date.now() + 60 * 1000;
+      snoozeTargetMs = Date.now() + minutes * 60 * 1000;
     });
 
     function toggleHide(next) {
@@ -1510,7 +1601,7 @@
     function checkScheduledAlarms(nowDate) {
       if (snoozeTargetMs && Date.now() >= snoozeTargetMs) {
         snoozeTargetMs = null;
-        startAlert("alarm", "🔔 미룬 알람 울리는 중");
+        startAlert("alarm", snoozeLabel || "🔔 다시 알림 울리는 중", true, activeAlarmObj);
         return;
       }
 
@@ -1518,14 +1609,25 @@
 
       const curH = nowDate.getHours();
       const curM = nowDate.getMinutes();
+      const curDay = nowDate.getDay();
       const minuteKey = `${nowDate.getFullYear()}-${nowDate.getMonth() + 1}-${nowDate.getDate()}-${curH}:${curM}`;
       if (minuteKey === lastTriggeredMinuteKey) return;
 
-      const matched = alarms.find((a) => a.enabled && a.h === curH && a.m === curM);
+      const matched = alarms.find((a) => {
+        if (!a.enabled || a.h !== curH || a.m !== curM) return false;
+        if (!a.days || !a.days.length) return true;
+        return a.days.includes(curDay);
+      });
+
       if (matched) {
         lastTriggeredMinuteKey = minuteKey;
+        if (!matched.days || !matched.days.length) {
+          matched.enabled = false;
+          saveState();
+          renderAlarms();
+        }
         const msg = matched.label ? `🔔 ${z2(matched.h)}:${z2(matched.m)} · ${matched.label}` : `🔔 ${z2(matched.h)}:${z2(matched.m)} 알람`;
-        startAlert("alarm", msg);
+        startAlert("alarm", msg, Boolean(matched.snooze), matched);
       }
     }
 
@@ -1584,7 +1686,7 @@
           tmStart.className = "ctl-btn run";
           quickChips.style.opacity = "1";
           hmsBox.style.opacity = "1";
-          startAlert("timer", "🔔 타이머 종료");
+          startAlert("timer", "🔔 타이머 종료", true, null);
         }
       }
 
