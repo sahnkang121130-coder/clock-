@@ -679,6 +679,13 @@
       </div>
 
       <div class="d-row">
+        <span>둘레 링 색</span>
+        <div class="d-actions">
+          <input type="color" id="ringCol" value="#ff7fa6" aria-label="둘레 링 색" />
+        </div>
+      </div>
+
+      <div class="d-row">
         <span>바늘 색 (시/분/초)</span>
         <div class="d-actions">
           <input type="color" id="hCol" value="#ff7fa6" />
@@ -803,7 +810,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fromisClockState_v2";
+    const STORAGE_KEY = "fromisClockState_v3";
     const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
     const DEFAULT_PREFS = Object.freeze({
@@ -813,6 +820,7 @@
       phraseSize: "15",
       outerBgCol: "#110d14",
       bgCol: "#191120",
+      ringCol: "#ff7fa6",
       hCol: "#ff7fa6",
       mCol: "#ffb58a",
       sCol: "#ff5c8a",
@@ -909,6 +917,7 @@
     const bgInput = document.getElementById("bgInput");
     const bgClearBtn = document.getElementById("bgClearBtn");
     const dimInput = document.getElementById("dimInput");
+    const ringCol = document.getElementById("ringCol");
     const hCol = document.getElementById("hCol");
     const mCol = document.getElementById("mCol");
     const sCol = document.getElementById("sCol");
@@ -1107,6 +1116,7 @@
       phraseSize.value = prefs.phraseSize;
       outerBgCol.value = prefs.outerBgCol || DEFAULT_PREFS.outerBgCol;
       bgCol.value = prefs.bgCol;
+      ringCol.value = prefs.ringCol || DEFAULT_PREFS.ringCol;
       hCol.value = prefs.hCol;
       mCol.value = prefs.mCol;
       sCol.value = prefs.sCol;
@@ -1137,6 +1147,7 @@
           ...s,
           phrase: s.phrase !== undefined ? s.phrase : DEFAULT_PREFS.phrase,
           phrasePos: s.phrasePos || DEFAULT_PREFS.phrasePos,
+          ringCol: s.ringCol || DEFAULT_PREFS.ringCol,
           snd: s.snd && s.snd !== "custom" ? s.snd : DEFAULT_PREFS.snd
         });
       } catch (_) {
@@ -1153,6 +1164,7 @@
           phraseSize: phraseSize.value,
           outerBgCol: outerBgCol.value,
           bgCol: bgCol.value,
+          ringCol: ringCol.value,
           hCol: hCol.value,
           mCol: mCol.value,
           sCol: sCol.value,
@@ -1316,7 +1328,7 @@
       paintStatic();
     });
 
-    [outerBgCol, bgCol, hCol, mCol, sCol, dimInput, numFont, sndChoice, showReadout].forEach((el) => {
+    [outerBgCol, bgCol, ringCol, hCol, mCol, sCol, dimInput, numFont, sndChoice, showReadout].forEach((el) => {
       el.addEventListener("input", () => {
         saveState();
         if (el === outerBgCol || el === bgCol) applyBgColors();
@@ -1710,7 +1722,7 @@
         const s = realNow.getSeconds() + realNow.getMilliseconds() / 1000;
         const m = realNow.getMinutes() + s / 60;
         const h = (realNow.getHours() % 12) + m / 60;
-        drawProgressArc(s / 60, sCol.value);
+        drawProgressArc(s / 60, ringCol.value);
         drawPointer(h, 12, 132, 9.5, hCol.value, 20);
         drawPointer(m, 60, 200, 7, mCol.value, 24);
         drawPointer(s, 60, 228, 3.5, sCol.value, 36);
@@ -1719,7 +1731,7 @@
         const tot = swElapsed / 1000;
         const s = tot % 60;
         const m = (tot / 60) % 60;
-        drawProgressArc(s / 60, mCol.value);
+        drawProgressArc(s / 60, ringCol.value);
         drawPointer(m, 60, 188, 7, mCol.value, 22);
         drawPointer(s, 60, 228, 3.8, sCol.value, 36);
         timeReadout.textContent = fmtTime(swElapsed, true);
@@ -1729,7 +1741,7 @@
         const m = (tot / 60) % 60;
         const h = (tot / 3600) % 12;
         const ratio = tmFull > 0 ? tmLeft / tmFull : 0;
-        drawProgressArc(ratio, hCol.value);
+        drawProgressArc(ratio, ringCol.value);
         drawPointer(h, 12, 132, 9.5, hCol.value, 20);
         drawPointer(m, 60, 200, 7, mCol.value, 24);
         drawPointer(s, 60, 228, 3.5, sCol.value, 36);
