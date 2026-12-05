@@ -152,8 +152,8 @@
     }
 
     .fade-out {
-      opacity: 0;
-      pointer-events: none;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     .d-row {
@@ -1478,6 +1478,7 @@
       topBar.classList.toggle("fade-out", hiddenUI);
       bottomBar.classList.toggle("fade-out", hiddenUI);
       usageHint.classList.toggle("fade-out", hiddenUI);
+      usageHint.classList.toggle("hidden", hiddenUI);
       hideBtn.classList.toggle("dimmed", hiddenUI);
       if (hiddenUI) drawer.classList.add("hidden");
     }
